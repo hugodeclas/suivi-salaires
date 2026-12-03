@@ -22,7 +22,7 @@
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .25s,color .25s;}
 
 html,body{overflow-x:hidden;max-width:100%;}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px var(--shadow);}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:calc(34px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px var(--shadow);}
 .logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--accent);}
 .logo span{color:var(--muted);font-size:11px;display:block;font-family:'DM Sans',sans-serif;font-weight:300;}
 .hact{display:flex;gap:6px;align-items:center;}
@@ -37,7 +37,7 @@ nav::-webkit-scrollbar{display:none;}
 .nb:hover:not(.active){color:var(--text);}
 
 @media(max-width:480px){
-  header{padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));}
+  header{padding:10px 14px;padding-top:calc(30px + env(safe-area-inset-top));}
   .logo{font-size:18px;}
   .logo span{display:none;}
   .at-pill{display:none;}
@@ -329,13 +329,13 @@ tr:hover td{background:var(--row-hover);}
   <div class="md">
     <div class="mt"><svg class="i"><use href="#i-gear"/></svg> Configuration</div>
     <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Airtable</div>
-    <div class="fg"><label>API Token</label><input type="password" id="ck" placeholder="pat..."/></div>
+    <div class="fg"><label>API Token</label><input type="text" id="ck" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pat..."/></div>
     <div class="fg"><label>Base ID</label><input type="text" id="cb" placeholder="app..."/></div>
     <div class="fg"><label>Nom de la table</label><input type="text" id="ct2" placeholder="Salaires"/></div>
     <button class="btn bg" style="width:100%;margin-bottom:6px" onclick="testCnx()"><svg class="i"><use href="#i-plug"/></svg> Tester la connexion</button>
     <div id="tres"></div>
     <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 12px">IA — Import de bulletins</div>
-    <div class="fg"><label>Clé API Anthropic</label><input type="password" id="cant" placeholder="sk-ant-..."/></div>
+    <div class="fg"><label>Clé API Anthropic</label><input type="text" id="cant" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."/></div>
     <div style="font-size:12px;color:var(--muted);line-height:1.6">Obtenez une clé sur <strong>console.anthropic.com</strong> → API Keys.</div>
     <div class="ma">
       <button class="btn bg" onclick="closeMo()">Annuler</button>
