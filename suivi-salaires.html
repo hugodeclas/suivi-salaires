@@ -21,7 +21,8 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .25s,color .25s;}
 
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px var(--shadow);}
+html,body{overflow-x:hidden;max-width:100%;}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px var(--shadow);}
 .logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--accent);}
 .logo span{color:var(--muted);font-size:11px;display:block;font-family:'DM Sans',sans-serif;font-weight:300;}
 .hact{display:flex;gap:6px;align-items:center;}
@@ -36,7 +37,7 @@ nav::-webkit-scrollbar{display:none;}
 .nb:hover:not(.active){color:var(--text);}
 
 @media(max-width:480px){
-  header{padding:10px 14px;}
+  header{padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));}
   .logo{font-size:18px;}
   .logo span{display:none;}
   .at-pill{display:none;}
@@ -147,25 +148,32 @@ tr:hover td{background:var(--row-hover);}
   .g2,.g3,.g4,.g5{grid-template-columns:1fr;}
   .kgrid{grid-template-columns:1fr 1fr;}
 }
+.i{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex-shrink:0}
+.bico .i{width:19px;height:19px}
+.nb{display:inline-flex;align-items:center;gap:7px}
+.ct,.cct,.mt{display:flex;align-items:center;gap:9px}
+.ct .i,.cct .i,.mt .i{color:var(--accent)}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20V11M12 20V4M18 20v-6M3 20h18"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10 21v-3h4v3"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol></svg>
 <header>
   <div class="logo">Salaires <span>Suivi de rémunération</span></div>
   <div class="hact">
     <span class="at-pill"><span id="atdot"></span><span id="attxt">—</span></span>
-    <button class="bico" onclick="syncAT()" title="Synchroniser">🔄</button>
-    <button class="bico" id="tbtn" onclick="toggleTheme()" title="Mode jour/nuit">☀️</button>
-    <button class="bico" onclick="openCfg()" title="Configuration">⚙️</button>
+    <button class="bico" onclick="syncAT()" title="Synchroniser"><svg class="i"><use href="#i-refresh"/></svg></button>
+    <button class="bico" id="tbtn" onclick="toggleTheme()" title="Mode jour/nuit"><svg class="i"><use href="#i-sun"/></svg></button>
+    <button class="bico" onclick="openCfg()" title="Configuration"><svg class="i"><use href="#i-gear"/></svg></button>
   </div>
 </header>
 
 <nav>
-  <button class="nb active" onclick="showTab('saisie',this)">✏️ Saisie</button>
-  <button class="nb" onclick="showTab('historique',this)">📋 Historique</button>
-  <button class="nb" onclick="showTab('dashboard',this)">📊 Dashboard</button>
-  <button class="nb" onclick="showTab('comparatif',this)">⚖️ Comparatif</button>
-  <button class="nb" onclick="showTab('employeurs',this)">🏢 Employeurs</button>
+  <button class="nb active" onclick="showTab('saisie',this)"><svg class="i"><use href="#i-edit"/></svg> Saisie</button>
+  <button class="nb" onclick="showTab('historique',this)"><svg class="i"><use href="#i-list"/></svg> Historique</button>
+  <button class="nb" onclick="showTab('dashboard',this)"><svg class="i"><use href="#i-bars"/></svg> Dashboard</button>
+  <button class="nb" onclick="showTab('comparatif',this)"><svg class="i"><use href="#i-scale"/></svg> Comparatif</button>
+  <button class="nb" onclick="showTab('simulation',this)"><svg class="i"><use href="#i-calc"/></svg> Simulation</button>
+  <button class="nb" onclick="showTab('employeurs',this)"><svg class="i"><use href="#i-building"/></svg> Employeurs</button>
 </nav>
 
 <main>
@@ -175,8 +183,8 @@ tr:hover td{background:var(--row-hover);}
 <div id="tab-saisie">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-      <div class="ct" style="margin:0">💰 <span id="ftitle">Nouveau bulletin</span></div>
-      <button class="btn bai" onclick="openAI()">🤖 Importer un bulletin</button>
+      <div class="ct" style="margin:0"><svg class="i"><use href="#i-wallet"/></svg> <span id="ftitle">Nouveau bulletin</span></div>
+      <button class="btn bai" onclick="openAI()"><svg class="i"><use href="#i-sparkle"/></svg> Importer un bulletin</button>
     </div>
     <div class="g2 fg">
       <div><label>Mois / Année</label><input type="month" id="s-mois"/></div>
@@ -198,8 +206,8 @@ tr:hover td{background:var(--row-hover);}
       <div><label>Notes</label><input type="text" id="s-not" placeholder="Augmentation, 13e mois..."/></div>
     </div>
     <div style="display:flex;gap:12px;align-items:center">
-      <button class="btn bp" id="bsave" onclick="sauvegarder()">💾 Enregistrer</button>
-      <button class="btn bg" id="bcancel" style="display:none" onclick="cancelEdit()">✕ Annuler</button>
+      <button class="btn bp" id="bsave" onclick="sauvegarder()"><svg class="i"><use href="#i-save"/></svg> Enregistrer</button>
+      <button class="btn bg" id="bcancel" style="display:none" onclick="cancelEdit()"><svg class="i"><use href="#i-x"/></svg> Annuler</button>
       <button class="btn bg" onclick="resetForm()">Effacer</button>
       <span id="netprev" style="margin-left:auto;color:var(--accent);font-weight:600;font-size:15px"></span>
     </div>
@@ -224,16 +232,51 @@ tr:hover td{background:var(--row-hover);}
 
 <!-- ═══ DASHBOARD ═══ -->
 <div id="tab-dashboard" style="display:none">
+  <div class="card" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+    <div style="flex:1;min-width:110px"><label>Année</label><select id="db-year" onchange="renderDB()"></select></div>
+    <div style="flex:1;min-width:110px"><label>Mois</label><select id="db-month" onchange="renderDB()"></select></div>
+    <div style="flex:1;min-width:140px"><label>Employeur</label><select id="db-emp" onchange="renderDB()"></select></div>
+    <button class="btn bg" type="button" onclick="resetDB()" style="white-space:nowrap"><svg class="i"><use href="#i-refresh"/></svg> Réinitialiser</button>
+  </div>
   <div id="kzone" class="kgrid"></div>
   <div class="g2">
-    <div class="cc"><div class="cct">📈 Évolution nette — 12 derniers mois</div><div class="ch"><canvas id="c-evo"></canvas></div></div>
-    <div class="cc"><div class="cct">🥧 Répartition dernier mois</div><div class="ch"><canvas id="c-rep"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Évolution nette — 12 derniers mois</div><div class="ch"><canvas id="c-evo"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-pie"/></svg> Répartition dernier mois</div><div class="ch"><canvas id="c-rep"></canvas></div></div>
   </div>
-  <div class="cc"><div class="cct">📊 Net mensuel — toutes années</div><div id="bar-legend" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div class="cht"><canvas id="c-bar"></canvas></div></div>
+  <div class="cc"><div class="cct"><svg class="i"><use href="#i-bars"/></svg> Net mensuel — toutes années</div><div id="bar-legend" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div class="cht"><canvas id="c-bar"></canvas></div></div>
   <div class="g2">
-    <div class="cc"><div class="cct">💎 Net vs Brut — 12 mois</div><div class="ch"><canvas id="c-nb"></canvas></div></div>
-    <div class="cc"><div class="cct">🧾 PAS mensuel</div><div class="ch"><canvas id="c-pas"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-layers"/></svg> Net vs Brut — 12 mois</div><div class="ch"><canvas id="c-nb"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-receipt"/></svg> PAS mensuel</div><div class="ch"><canvas id="c-pas"></canvas></div></div>
   </div>
+</div>
+
+<!-- ═══ SIMULATION ═══ -->
+<div id="tab-simulation" style="display:none">
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:0">
+      <div class="cct"><svg class="i"><use href="#i-target"/></svg> Situation actuelle <span style="font-weight:400;color:var(--muted);font-size:12px">(pré-remplie : 12 derniers mois)</span></div>
+      <div style="display:grid;gap:12px">
+        <div><label>Brut annuel hors primes (€)</label><input type="number" id="sm-ab" oninput="renderSim()"></div>
+        <div><label>Primes annuelles brutes (€)</label><input type="number" id="sm-ap" oninput="renderSim()"></div>
+        <div><label>Avantages nets / mois (€) — télétravail, transport…</label><input type="number" id="sm-aa" oninput="renderSim()"></div>
+        <div><label>Taux de cotisations salariales (%)</label><input type="number" step="0.1" id="sm-ac" oninput="renderSim()"></div>
+        <div><label>Taux PAS (%)</label><input type="number" step="0.1" id="sm-pas" oninput="renderSim()"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="cct"><svg class="i"><use href="#i-briefcase"/></svg> Offre concurrente</div>
+      <div style="display:grid;gap:12px">
+        <div><label>Brut annuel hors primes (€)</label><input type="number" id="sm-ob" placeholder="ex. 45000" oninput="renderSim()"></div>
+        <div><label>Nombre de mois de salaire</label><select id="sm-om" onchange="renderSim()"><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
+        <div><label>Primes annuelles brutes (€)</label><input type="number" id="sm-op" value="0" oninput="renderSim()"></div>
+        <div><label>Avantages nets / mois (€)</label><input type="number" id="sm-oa" value="0" oninput="renderSim()"></div>
+        <div><label>Taux de cotisations salariales (%)</label><input type="number" step="0.1" id="sm-oc" oninput="renderSim()"></div>
+        <div><label>Taux PAS (%)</label><input type="number" step="0.1" id="sm-opas" oninput="renderSim()"></div>
+      </div>
+    </div>
+  </div>
+  <div id="sim-out"></div>
+  <p style="font-size:12px;color:var(--muted);margin-top:8px">Estimation simplifiée : net avant impôt = brut × (1 − taux de cotisations), net après impôt = net × (1 − taux PAS). Les taux de PAS (actuel et offre) sont modifiables séparément. Le brut annuel de l'offre est réparti sur le nombre de mois choisi (12, 13…). Les primes sont ajoutées au brut. Taux réels variables selon statut, mutuelle, tickets resto, etc.</p>
 </div>
 
 <!-- ═══ COMPARATIF ═══ -->
@@ -249,13 +292,13 @@ tr:hover td{background:var(--row-hover);}
     </div>
   </div>
   <div id="kcmp" class="kgrid"></div>
-  <div class="cc"><div class="cct">📅 Comparaison mensuelle — salaires nets</div><div class="cht"><canvas id="c-cmp-m"></canvas></div></div>
+  <div class="cc"><div class="cct"><svg class="i"><use href="#i-calendar"/></svg> Comparaison mensuelle — salaires nets</div><div class="cht"><canvas id="c-cmp-m"></canvas></div></div>
   <div class="g2">
-    <div class="cc"><div class="cct">📦 Cumul annuel net</div><div class="ch"><canvas id="c-cmp-c"></canvas></div></div>
-    <div class="cc"><div class="cct">🧾 PAS annuel</div><div class="ch"><canvas id="c-cmp-pas"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-layers"/></svg> Cumul annuel net</div><div class="ch"><canvas id="c-cmp-c"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-receipt"/></svg> PAS annuel</div><div class="ch"><canvas id="c-cmp-pas"></canvas></div></div>
   </div>
   <div class="card">
-    <div class="ct">📋 Tableau mois par mois</div>
+    <div class="ct"><svg class="i"><use href="#i-list"/></svg> Tableau mois par mois</div>
     <div class="tw"><table>
       <thead><tr id="cmp-thead"><th>Mois</th></tr></thead>
       <tbody id="tbcmp"></tbody>
@@ -266,7 +309,7 @@ tr:hover td{background:var(--row-hover);}
 <!-- ═══ EMPLOYEURS ═══ -->
 <div id="tab-employeurs" style="display:none">
   <div class="sh">
-    <div class="ct" style="margin:0">🏢 Employeurs</div>
+    <div class="ct" style="margin:0"><svg class="i"><use href="#i-building"/></svg> Employeurs</div>
     <div style="display:flex;gap:8px;align-items:center">
       <div style="display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden">
         <button id="sort-alpha" onclick="setEmpSort('alpha')" style="padding:8px 12px;background:var(--accent);color:#12100a;border:none;border-right:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">A→Z</button>
@@ -284,19 +327,19 @@ tr:hover td{background:var(--row-hover);}
 <!-- MODAL CONFIG -->
 <div class="mo" id="mcfg">
   <div class="md">
-    <div class="mt">⚙️ Configuration</div>
+    <div class="mt"><svg class="i"><use href="#i-gear"/></svg> Configuration</div>
     <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Airtable</div>
     <div class="fg"><label>API Token</label><input type="password" id="ck" placeholder="pat..."/></div>
     <div class="fg"><label>Base ID</label><input type="text" id="cb" placeholder="app..."/></div>
     <div class="fg"><label>Nom de la table</label><input type="text" id="ct2" placeholder="Salaires"/></div>
-    <button class="btn bg" style="width:100%;margin-bottom:6px" onclick="testCnx()">🔌 Tester la connexion</button>
+    <button class="btn bg" style="width:100%;margin-bottom:6px" onclick="testCnx()"><svg class="i"><use href="#i-plug"/></svg> Tester la connexion</button>
     <div id="tres"></div>
     <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 12px">IA — Import de bulletins</div>
     <div class="fg"><label>Clé API Anthropic</label><input type="password" id="cant" placeholder="sk-ant-..."/></div>
     <div style="font-size:12px;color:var(--muted);line-height:1.6">Obtenez une clé sur <strong>console.anthropic.com</strong> → API Keys.</div>
     <div class="ma">
       <button class="btn bg" onclick="closeMo()">Annuler</button>
-      <button class="btn bp" onclick="saveCfg()">💾 Enregistrer</button>
+      <button class="btn bp" onclick="saveCfg()"><svg class="i"><use href="#i-save"/></svg> Enregistrer</button>
     </div>
   </div>
 </div>
@@ -304,7 +347,7 @@ tr:hover td{background:var(--row-hover);}
 <!-- MODAL EMPLOYEUR -->
 <div class="mo" id="memp">
   <div class="md" style="width:420px">
-    <div class="mt">🏢 Nouvel employeur</div>
+    <div class="mt"><svg class="i"><use href="#i-building"/></svg> Nouvel employeur</div>
     <div class="fg"><label>Nom</label><input type="text" id="enom" placeholder="Ex: Nexpublica"/></div>
     <div class="ma">
       <button class="btn bg" onclick="closeMo()">Annuler</button>
@@ -316,27 +359,27 @@ tr:hover td{background:var(--row-hover);}
 <!-- MODAL BULLETIN IA -->
 <div class="mo" id="mbul">
   <div class="md" style="width:600px">
-    <div class="mt">🤖 Importer un bulletin de salaire</div>
+    <div class="mt"><svg class="i"><use href="#i-sparkle"/></svg> Importer un bulletin de salaire</div>
     <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Charge ton bulletin en PDF ou image. L'IA extrait automatiquement toutes les informations.</p>
     <div class="upz" id="upz" onclick="document.getElementById('bfile').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
-      <div class="icon">📄</div>
+      <div class="icon"><svg class="i"><use href="#i-list"/></svg></div>
       <strong>Clique ou glisse ton bulletin ici</strong>
       <p>PDF, JPG, PNG — max 5 Mo</p>
     </div>
     <input type="file" id="bfile" accept="application/pdf,image/*" style="display:none" onchange="handleBFile(this.files[0])"/>
     <img id="bprev"/>
     <div id="aist" style="display:none;text-align:center;padding:24px;color:var(--muted)">
-      <div style="font-size:32px;margin-bottom:12px;animation:pulse 1s infinite">🤖</div>
+      <div style="font-size:32px;margin-bottom:12px;animation:pulse 1s infinite"><svg class="i"><use href="#i-sparkle"/></svg></div>
       <div style="font-weight:500">Analyse en cours...</div>
     </div>
     <div id="aires" style="display:none">
-      <div style="font-size:13px;font-weight:600;color:var(--green);margin:12px 0 4px">✅ Données extraites — vérifiez avant d'appliquer</div>
+      <div style="font-size:13px;font-weight:600;color:var(--green);margin:12px 0 4px">Données extraites — vérifiez avant d'appliquer</div>
       <div class="aifields" id="aishow"></div>
     </div>
     <div id="aierr" style="display:none;color:var(--red);font-size:13px;margin-top:12px;padding:12px;background:rgba(224,108,138,.08);border-radius:10px;border:1px solid rgba(224,108,138,.2)"></div>
     <div class="ma">
       <button class="btn bg" onclick="closeMo()">Annuler</button>
-      <button class="btn bp" id="bapply" style="display:none" onclick="applyAI()">✏️ Pré-remplir le formulaire</button>
+      <button class="btn bp" id="bapply" style="display:none" onclick="applyAI()"><svg class="i"><use href="#i-edit"/></svg> Pré-remplir le formulaire</button>
     </div>
   </div>
 </div>
@@ -344,6 +387,7 @@ tr:hover td{background:var(--row-hover);}
 <div id="toast"></div>
 
 <script>
+const IC=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 // ══ STATE ══
 let sal=JSON.parse(localStorage.getItem('sal_s')||'[]');
 let emps=JSON.parse(localStorage.getItem('sal_e')||'["Nexpublica"]');
@@ -362,7 +406,7 @@ function srt(l){return[...(l||sal)].sort((a,b)=>a.mois<b.mois?-1:1);}
 function dark(){return document.documentElement.getAttribute('data-theme')==='dark';}
 
 // ══ THÈME ══
-function toggleTheme(){const d=dark();document.documentElement.setAttribute('data-theme',d?'light':'dark');document.getElementById('tbtn').textContent=d?'🌙':'☀️';localStorage.setItem('sal_t',d?'light':'dark');if(tab==='dashboard')renderDB();if(tab==='comparatif')renderCmp();}
+function toggleTheme(){const d=dark();document.documentElement.setAttribute('data-theme',d?'light':'dark');document.getElementById('tbtn').innerHTML=d?IC('moon'):IC('sun');localStorage.setItem('sal_t',d?'light':'dark');if(tab==='dashboard')renderDB();if(tab==='comparatif')renderCmp();if(tab==='simulation')renderSim();}
 
 // ══ TABS ══
 function showTab(t,btn){
@@ -374,6 +418,7 @@ function showTab(t,btn){
   if(t==='historique'){popF();renderH();}
   if(t==='dashboard')renderDB();
   if(t==='comparatif'){popCmp();renderCmp();}
+  if(t==='simulation')initSim();
   if(t==='employeurs')renderEmps();
   if(t==='saisie')popEmpSel();
 }
@@ -383,13 +428,13 @@ function popEmpSel(){const s=document.getElementById('s-emp');const c=s.value;s.
 function calcNet(){if(mnual)return;const b=parseFloat(document.getElementById('s-brut').value)||0,c=parseFloat(document.getElementById('s-cot').value)||0,p=parseFloat(document.getElementById('s-pri').value)||0,n=b-c+p;document.getElementById('s-net').value=n>0?n.toFixed(2):'';document.getElementById('netprev').textContent=n>0?`Net estimé : ${E(n)}`:'`';}
 function flagMN(){mnual=true;}
 function resetForm(){['s-mois','s-brut','s-net','s-imp','s-cot','s-pas','s-pri','s-tra','s-avn','s-not'].forEach(id=>document.getElementById(id).value='');document.getElementById('s-mois').value=new Date().toISOString().slice(0,7);mnual=false;document.getElementById('netprev').textContent='';}
-function cancelEdit(){editId=null;mnual=false;document.getElementById('ftitle').textContent='Nouveau bulletin';document.getElementById('bsave').textContent='💾 Enregistrer';document.getElementById('bcancel').style.display='none';resetForm();}
+function cancelEdit(){editId=null;mnual=false;document.getElementById('ftitle').textContent='Nouveau bulletin';document.getElementById('bsave').textContent='Enregistrer';document.getElementById('bcancel').style.display='none';resetForm();}
 
 function openEdit(id){
   const r=sal.find(s=>s.id===id);if(!r)return;
   editId=id;showTab('saisie');
   document.getElementById('ftitle').textContent='Modifier le bulletin';
-  document.getElementById('bsave').textContent='✏️ Mettre à jour';
+  document.getElementById('bsave').innerHTML=IC('edit')+' Mettre à jour';
   document.getElementById('bcancel').style.display='';
   document.getElementById('s-mois').value=r.mois||'';
   document.getElementById('s-emp').value=r.employeur||'';
@@ -423,15 +468,15 @@ async function sauvegarder(){
   };
   if(editId){
     const i=sal.findIndex(s=>s.id===editId);
-    if(i>=0){const old=sal[i];sal[i]={...old,...f};sv();toast('✏️ Bulletin mis à jour','ok');
+    if(i>=0){const old=sal[i];sal[i]={...old,...f};sv();toast('Bulletin mis à jour','ok');
       if(old.airtableId&&cfg.apiKey&&cfg.baseId){try{await atUpd(old.airtableId,f);sal[i].syncStatus='synced';sv();}catch(e){sal[i].syncStatus='error';sv();}}}
     cancelEdit();
   } else {
     const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),airtableId:null,syncStatus:'local',createdAt:new Date().toISOString(),...f};
-    sal.push(rec);sv();resetForm();toast('💾 Enregistrement...','info');
-    if(cfg.apiKey&&cfg.baseId){try{const r=await atAdd(rec);rec.airtableId=r.id;rec.syncStatus='synced';sv();toast('✅ Synchronisé avec Airtable','ok');setDot('connected','Connecté');}
-    catch(e){rec.syncStatus='error';sv();toast(`❌ Airtable : ${e.message}`,'err');setDot('error','Erreur sync');}}
-    else toast('✅ Enregistré en local','ok');
+    sal.push(rec);sv();resetForm();toast('Enregistrement...','info');
+    if(cfg.apiKey&&cfg.baseId){try{const r=await atAdd(rec);rec.airtableId=r.id;rec.syncStatus='synced';sv();toast('Synchronisé avec Airtable','ok');setDot('connected','Connecté');}
+    catch(e){rec.syncStatus='error';sv();toast(`Airtable : ${e.message}`,'err');setDot('error','Erreur sync');}}
+    else toast('Enregistré en local','ok');
   }
 }
 
@@ -448,10 +493,10 @@ function getF(){
 }
 function renderH(){
   const data=getF().reverse(),tb=document.getElementById('tbh');
-  if(!data.length){tb.innerHTML=`<tr><td colspan="11"><div class="empty"><div class="emoji">📭</div><p>Aucun enregistrement</p></div></td></tr>`;document.getElementById('htot').textContent='';return;}
+  if(!data.length){tb.innerHTML=`<tr><td colspan="11"><div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-inbox"/></svg></div><p>Aucun enregistrement</p></div></td></tr>`;document.getElementById('htot').textContent='';return;}
   tb.innerHTML=data.map(s=>{
     const tx=s.brut>0?((s.cotisations/s.brut)*100).toFixed(1)+'%':'—';
-    const bd=s.syncStatus==='synced'?`<span class="badge bok">✓ Sync</span>`:s.syncStatus==='error'?`<span class="badge berr">⚠ Erreur</span>`:`<span class="badge bloc">⏳ Local</span>`;
+    const bd=s.syncStatus==='synced'?`<span class="badge bok">✓ Sync</span>`:s.syncStatus==='error'?`<span class="badge berr">Erreur</span>`:`<span class="badge bloc">⏳ Local</span>`;
     return `<tr>
       <td style="font-weight:600;white-space:nowrap">${FM(s.mois)}</td>
       <td><span class="badge be2">${s.employeur}</span></td>
@@ -463,7 +508,7 @@ function renderH(){
       <td style="color:var(--accent)">${s.primes?E(s.primes):'—'}</td>
       <td>${bd}</td>
       <td style="color:var(--muted);font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.notes||''}</td>
-      <td><div style="display:flex;gap:6px"><button class="btn be" onclick="openEdit('${s.id}')">✏️</button><button class="btn bd" onclick="suppr('${s.id}')">🗑</button></div></td>
+      <td><div style="display:flex;gap:6px"><button class="btn be" onclick="openEdit('${s.id}')"><svg class="i"><use href="#i-edit"/></svg></button><button class="btn bd" onclick="suppr('${s.id}')"><svg class="i"><use href="#i-trash"/></svg></button></div></td>
     </tr>`;
   }).join('');
   const tN=data.reduce((a,b)=>a+b.net,0),tB=data.reduce((a,b)=>a+b.brut,0),tP=data.reduce((a,b)=>a+(b.pas||0),0);
@@ -483,22 +528,37 @@ function bdef(){
 }
 function mk(id,c){if(charts[id])charts[id].destroy();const ctx=document.getElementById(id)?.getContext('2d');if(ctx)charts[id]=new Chart(ctx,c);}
 
+function popDB(){
+  const ys=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort().reverse();
+  const es=[...new Set(sal.map(s=>s.employeur).filter(Boolean))];
+  const fill=(id,opts,all)=>{const el=document.getElementById(id);const v=el.value;el.innerHTML=`<option value="">${all}</option>`+opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');el.value=opts.some(o=>o[0]===v)?v:'';};
+  fill('db-year',ys.map(y=>[y,y]),'Toutes');
+  fill('db-month',MN.map((m,i)=>[String(i+1).padStart(2,'0'),m]),'Tous');
+  fill('db-emp',es.map(e=>[e,e]),'Tous');
+}
+function resetDB(){['db-year','db-month','db-emp'].forEach(i=>document.getElementById(i).value='');renderDB();}
 function renderDB(){
-  const data=srt();
-  if(!data.length){document.getElementById('kzone').innerHTML='<div class="empty"><div class="emoji">📊</div><p>Aucune donnée</p></div>';return;}
-  const last=data[data.length-1],prev=data[data.length-2],an=new Date().getFullYear().toString();
-  const ty=data.filter(s=>s.mois?.startsWith(an));
-  const mn=data.reduce((a,b)=>a+b.net,0)/data.length,ta=ty.reduce((a,b)=>a+b.net,0);
+  popDB();
+  const fy=document.getElementById('db-year').value,fm=document.getElementById('db-month').value,fe=document.getElementById('db-emp').value;
+  const data=srt().filter(s=>(!fy||s.mois?.slice(0,4)===fy)&&(!fm||s.mois?.slice(5,7)===fm)&&(!fe||s.employeur===fe));
+  const lbl=[fm?MN[+fm-1]:'',fy,fe].filter(Boolean).join(' · ')||'toutes périodes';
+  if(!data.length){
+    ['c-evo','c-rep','c-bar','c-nb','c-pas'].forEach(id=>{if(charts[id]){charts[id].destroy();delete charts[id];}});
+    document.getElementById('bar-legend').innerHTML='';
+    document.getElementById('kzone').innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-bars"/></svg></div><p>Aucune donnée pour ce filtre</p></div>';return;}
+  const last=data[data.length-1],prev=data[data.length-2];
+  const mn=data.reduce((a,b)=>a+b.net,0)/data.length,ta=data.reduce((a,b)=>a+b.net,0);
   const nz=data.filter(s=>s.brut>0),tm=nz.length?nz.reduce((a,b)=>a+b.cotisations/b.brut,0)/nz.length*100:0;
-  const tPAS=ty.reduce((a,b)=>a+(b.pas||0),0);
+  const tPAS=data.reduce((a,b)=>a+(b.pas||0),0);
+  const mb=data.reduce((a,b)=>a+b.brut,0)/data.length;
   const d=prev?{p:((last.net-prev.net)/prev.net*100).toFixed(1),u:last.net>=prev.net}:null;
   document.getElementById('kzone').innerHTML=`
     <div class="kpi" style="--kc:var(--green)"><div class="kl">Dernier net</div><div class="kv">${E(last.net)}</div><div class="ks">${FM(last.mois)} · ${last.employeur}</div>${d?`<div class="kd ${d.u?'up':'down'}">${d.u?'▲':'▼'} ${Math.abs(d.p)}% vs mois préc.</div>`:''}</div>
     <div class="kpi" style="--kc:var(--accent)"><div class="kl">Dernier brut</div><div class="kv">${E(last.brut)}</div><div class="ks">Cotisations : ${E(last.cotisations)}</div></div>
-    <div class="kpi" style="--kc:var(--red)"><div class="kl">Dernier PAS</div><div class="kv">${E(last.pas||0)}</div><div class="ks">Cumul ${an} : ${E(tPAS)}</div></div>
-    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Moyenne net/mois</div><div class="kv">${E(mn)}</div><div class="ks">${data.length} mois enregistrés</div></div>
-    <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cumul net ${an}</div><div class="kv">${E(ta)}</div><div class="ks">${ty.length} mois</div></div>
-    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Taux cotisation moyen</div><div class="kv">${tm.toFixed(1)}%</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kl">Dernier PAS</div><div class="kv">${E(last.pas||0)}</div><div class="ks">Cumul PAS : ${E(tPAS)}</div></div>
+    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Net moyen/mois</div><div class="kv">${E(mn)}</div><div class="ks">${lbl} · ${data.length} mois</div></div>
+    <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cumul net</div><div class="kv">${E(ta)}</div><div class="ks">${lbl} · brut moyen ${E(mb)}</div></div>
+    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Taux cotisation moyen</div><div class="kv">${tm.toFixed(1)}%</div><div class="ks">${lbl}</div></div>
   `;
   const l12=data.slice(-12),al=data.map(s=>FM(s.mois)),bo=bdef();
   mk('c-evo',{type:'line',data:{labels:l12.map(s=>FM(s.mois)),datasets:[{label:'Net',data:l12.map(s=>s.net),borderColor:'#5ec994',backgroundColor:'rgba(94,201,148,.12)',fill:true,tension:.4,pointRadius:4},{label:'Brut',data:l12.map(s=>s.brut),borderColor:'#c8a96e',fill:false,tension:.4,borderDash:[4,4],pointRadius:3}]},options:bo});
@@ -576,6 +636,52 @@ function renderDB(){
   mk('c-pas',{type:'bar',data:{labels:al,datasets:[{label:'PAS',data:data.map(s=>s.pas||0),backgroundColor:'rgba(224,108,138,.7)',borderRadius:6}]},options:{...bo,plugins:{...bo.plugins,legend:{display:false}}}});
 }
 
+
+// ══ SIMULATION ══
+let simInit=false;
+function initSim(){
+  if(!simInit){
+    const l=srt().slice(-12);
+    if(l.length){
+      const sum=k=>l.reduce((a,b)=>a+(b[k]||0),0);
+      const ab=sum('brut')-sum('primes'),br=sum('brut');
+      const tc=br?sum('cotisations')/br*100:22.5;
+      const ni=sum('imposable'),pas=ni?sum('pas')/ni*100:0;
+      const f=(id,v)=>document.getElementById(id).value=Math.round(v*10)/10;
+      f('sm-ab',ab*12/l.length);f('sm-ap',sum('primes')*12/l.length);f('sm-aa',(sum('avantages')||0)/l.length);
+      f('sm-ac',tc);f('sm-oc',tc);f('sm-pas',pas);f('sm-opas',pas);
+    }
+    simInit=true;
+  }
+  renderSim();
+}
+function renderSim(){
+  const g=id=>parseFloat(document.getElementById(id).value)||0;
+  const net=(b,p,a,c,pt)=>{const nb=(b+p)*(1-c/100);const na=nb*(1-pt/100);return{nb,na,tot:na+a*12,m:(na+a*12)/12};};
+  const A=net(g('sm-ab'),g('sm-ap'),g('sm-aa'),g('sm-ac'),g('sm-pas'));
+  const om=parseInt(document.getElementById('sm-om').value);
+  const ob=g('sm-ob');
+  const out=document.getElementById('sim-out');
+  if(!ob){out.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-calc"/></svg></div><p>Saisis le brut annuel de l\'offre pour lancer la comparaison</p></div>';return;}
+  const O=net(ob,g('sm-op'),g('sm-oa'),g('sm-oc'),g('sm-opas'));
+  const diff=O.tot-A.tot,pc=A.tot?diff/A.tot*100:0,ok=diff>=0;
+  // brut annuel nécessaire pour égaler l'actuel
+  const k=(1-g('sm-oc')/100)*(1-g('sm-opas')/100);
+  const need=k?(A.tot-g('sm-oa')*12)/k-g('sm-op'):0;
+  const mensBrut=ob/om;
+  out.innerHTML=`
+  <div class="kgrid">
+    <div class="kpi" style="--kc:${ok?'var(--green)':'var(--red)'}"><div class="kl">Verdict</div><div class="kv">${ok?'Avantageuse':'Moins avantageuse'}</div><div class="ks">${ok?'+':''}${E(diff)} / an · ${ok?'+':''}${pc.toFixed(1)}%</div></div>
+    <div class="kpi" style="--kc:var(--accent)"><div class="kl">Net mensuel (lissé sur 12)</div><div class="kv">${E(O.m)}</div><div class="ks">Actuel : ${E(A.m)} (${O.m>=A.m?'+':''}${E(O.m-A.m)})</div></div>
+    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Net annuel après PAS</div><div class="kv">${E(O.tot)}</div><div class="ks">Actuel : ${E(A.tot)}</div></div>
+    <div class="kpi" style="--kc:#b07cc6"><div class="kl">Brut mensuel offre (${om} mois)</div><div class="kv">${E(mensBrut)}</div><div class="ks">Net/mois effectif : ${E(O.na/om)}</div></div>
+    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Brut annuel pour égaler</div><div class="kv">${E(need)}</div><div class="ks">hors primes, à ${g('sm-oc')}% de cotisations${ob>=need?' · offre au-dessus de '+E(ob-need):' · il manque '+E(need-ob)}</div></div>
+  </div>
+  <div class="cc"><div class="cct">${IC('bars')} Net annuel après PAS</div><div class="ch"><canvas id="c-sim"></canvas></div></div>`;
+  const bo=bdef();
+  mk('c-sim',{type:'bar',data:{labels:['Situation actuelle','Offre'],datasets:[{label:'Net après PAS',data:[A.na,O.na],backgroundColor:['rgba(200,169,110,.7)','rgba(94,201,148,.7)'],borderRadius:8},{label:'Avantages nets',data:[g('sm-aa')*12,g('sm-oa')*12],backgroundColor:['rgba(176,124,198,.7)','rgba(176,124,198,.7)'],borderRadius:8}]},options:{...bo,scales:{...bo.scales,x:{...bo.scales.x,stacked:true},y:{...bo.scales.y,stacked:true}}}});
+}
+
 // ══ COMPARATIF MULTI-ANNÉES ══
 function popCmp(){
   const annees=[...new Set(sal.map(s=>s.mois?.slice(0,4)||''))].filter(Boolean).sort();
@@ -636,7 +742,7 @@ function renderCmp(){
     const diff=(!isRef&&refData!==null)?sN(data)-sN(refData):null;
     const pct=diff!==null&&sN(refData)>0?((diff/sN(refData))*100).toFixed(1):null;
     return `<div class="kpi" style="--kc:${col}${isRef?';border:1px solid '+col:''}">
-      <div class="kl" style="color:${col}">${y}${isRef?' ⭐ référence':''}</div>
+      <div class="kl" style="color:${col}">${y}${isRef?' référence':''}</div>
       <div class="kv">${E(sN(data))}</div>
       <div class="ks">${data.length} mois · moy. ${E(mN(data))}</div>
       ${diff!==null&&pct!==null?`<div class="kd ${diff>=0?'up':'down'}">${diff>=0?'+':''}${E(diff)} vs ${refY} (${diff>=0?'▲':'▼'}${Math.abs(pct)}%)</div>`:''}
@@ -689,7 +795,7 @@ function setEmpSort(mode){
 }
 function renderEmps(){
   const el=document.getElementById('emplist');
-  if(!emps.length){el.innerHTML='<div class="empty"><div class="emoji">🏢</div><p>Aucun employeur</p></div>';return;}
+  if(!emps.length){el.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-building"/></svg></div><p>Aucun employeur</p></div>';return;}
   // Trier selon le mode
   let empsSorted=[...emps];
   if(empSort==='alpha'){
@@ -723,7 +829,7 @@ function renderEmps(){
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px;margin-left:20px">${s[0]?FM(s[0].mois):'—'}${s.length>1?' → '+FM(s[s.length-1].mois):''} · ${data.length} fiche(s)</div>
         </div>
-        <button class="btn bd" onclick="delEmp('${emp}')">🗑 Supprimer</button>
+        <button class="btn bd" onclick="delEmp('${emp}')"><svg class="i"><use href="#i-trash"/></svg> Supprimer</button>
       </div>
       <div class="g5">
         <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Total net</div><div style="font-size:18px;font-weight:700;color:var(--green)">${E(tN)}</div></div>
@@ -736,18 +842,18 @@ function renderEmps(){
   }).join('');
 }
 function openNewEmp(){document.getElementById('memp').classList.add('open');setTimeout(()=>document.getElementById('enom').focus(),100);}
-function saveEmp(){const n=document.getElementById('enom').value.trim();if(!n)return;if(!emps.includes(n)){emps.push(n);sv();}closeMo();toast('✅ Employeur ajouté','ok');popEmpSel();if(tab==='employeurs')renderEmps();}
+function saveEmp(){const n=document.getElementById('enom').value.trim();if(!n)return;if(!emps.includes(n)){emps.push(n);sv();}closeMo();toast('Employeur ajouté','ok');popEmpSel();if(tab==='employeurs')renderEmps();}
 function delEmp(nom){if(!confirm(`Supprimer "${nom}" ?`))return;emps=emps.filter(e=>e!==nom);sv();renderEmps();}
 
 // ══ CONFIG ══
 function openCfg(){document.getElementById('ck').value=cfg.apiKey||'';document.getElementById('cb').value=cfg.baseId||'';document.getElementById('ct2').value=cfg.tableName||'Salaires';document.getElementById('cant').value=cfg.anthropicKey||'';document.getElementById('tres').style.display='none';document.getElementById('mcfg').classList.add('open');}
-function saveCfg(){cfg={apiKey:document.getElementById('ck').value.trim(),baseId:document.getElementById('cb').value.trim(),tableName:document.getElementById('ct2').value.trim()||'Salaires',anthropicKey:document.getElementById('cant').value.trim()};sv();closeMo();toast('⚙️ Configuration enregistrée','ok');}
-async function testCnx(){const k=document.getElementById('ck').value.trim(),b=document.getElementById('cb').value.trim(),t=document.getElementById('ct2').value.trim()||'Salaires',r=document.getElementById('tres');if(!k||!b){r.className='err';r.style.display='block';r.textContent='❌ Token et Base ID requis.';return;}r.className='';r.style.display='block';r.textContent='⏳ Test...';try{const x=await fetch(`https://api.airtable.com/v0/${b}/${encodeURIComponent(t)}?maxRecords=1`,{headers:{Authorization:`Bearer ${k}`}});if(!x.ok){const e=await x.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${x.status}`);}const d=await x.json();r.className='ok';r.innerHTML=`✅ Connexion réussie !<br><small>Table "${t}" — ${d.records?.length??0} enregistrement(s).</small>`;}catch(e){r.className='err';r.innerHTML=`❌ ${e.message}`;}}
+function saveCfg(){cfg={apiKey:document.getElementById('ck').value.trim(),baseId:document.getElementById('cb').value.trim(),tableName:document.getElementById('ct2').value.trim()||'Salaires',anthropicKey:document.getElementById('cant').value.trim()};sv();closeMo();toast('Configuration enregistrée','ok');}
+async function testCnx(){const k=document.getElementById('ck').value.trim(),b=document.getElementById('cb').value.trim(),t=document.getElementById('ct2').value.trim()||'Salaires',r=document.getElementById('tres');if(!k||!b){r.className='err';r.style.display='block';r.textContent='Token et Base ID requis.';return;}r.className='';r.style.display='block';r.textContent='⏳ Test...';try{const x=await fetch(`https://api.airtable.com/v0/${b}/${encodeURIComponent(t)}?maxRecords=1`,{headers:{Authorization:`Bearer ${k}`}});if(!x.ok){const e=await x.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${x.status}`);}const d=await x.json();r.className='ok';r.innerHTML=`Connexion réussie !<br><small>Table "${t}" — ${d.records?.length??0} enregistrement(s).</small>`;}catch(e){r.className='err';r.innerHTML=`${e.message}`;}}
 function closeMo(){document.querySelectorAll('.mo').forEach(m=>m.classList.remove('open'));}
 document.querySelectorAll('.mo').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeMo();});});
 
 // ══ IMPORT BULLETIN IA ══
-function openAI(){if(!cfg.anthropicKey){toast('Ajoutez votre clé API Anthropic dans ⚙️','err');openCfg();return;}document.getElementById('bprev').style.display='none';document.getElementById('bprev').src='';document.getElementById('aist').style.display='none';document.getElementById('aires').style.display='none';document.getElementById('aierr').style.display='none';document.getElementById('bapply').style.display='none';document.getElementById('upz').style.display='block';document.getElementById('bfile').value='';aiD=null;document.getElementById('mbul').classList.add('open');}
+function openAI(){if(!cfg.anthropicKey){toast('Ajoutez votre clé API Anthropic dans Configuration','err');openCfg();return;}document.getElementById('bprev').style.display='none';document.getElementById('bprev').src='';document.getElementById('aist').style.display='none';document.getElementById('aires').style.display='none';document.getElementById('aierr').style.display='none';document.getElementById('bapply').style.display='none';document.getElementById('upz').style.display='block';document.getElementById('bfile').value='';aiD=null;document.getElementById('mbul').classList.add('open');}
 function handleDrop(e){e.preventDefault();document.getElementById('upz').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleBFile(f);}
 async function handleBFile(file){
   if(!file)return;
@@ -757,7 +863,7 @@ async function handleBFile(file){
     if(file.type.startsWith('image/')){const img=document.getElementById('bprev');img.src=e.target.result;img.style.display='block';}
     document.getElementById('upz').style.display='none';
     document.getElementById('aist').style.display='block';
-    document.getElementById('aist').innerHTML=`<div style="font-size:32px;margin-bottom:12px;animation:pulse 1s infinite">${file.type==='application/pdf'?'📑':'🤖'}</div><div style="font-weight:500">Analyse du ${file.type==='application/pdf'?'PDF':'bulletin'}...</div>`;
+    document.getElementById('aist').innerHTML=`<div style="font-size:32px;margin-bottom:12px;animation:pulse 1s infinite">${file.type==='application/pdf'?'':''}</div><div style="font-weight:500">Analyse du ${file.type==='application/pdf'?'PDF':'bulletin'}...</div>`;
     document.getElementById('aires').style.display='none';document.getElementById('aierr').style.display='none';
     await analyser(b64,mt);
   };
@@ -790,7 +896,7 @@ async function analyser(b64,mt){
       ${aiD.primes?`<div class="air"><span class="ail">Primes</span><span class="aiv" style="color:var(--accent)">${E(aiD.primes)}</span></div>`:''}
       ${aiD.transport?`<div class="air"><span class="ail">Remb. transport</span><span class="aiv">${E(aiD.transport)}</span></div>`:''}
     `;
-  }catch(e){document.getElementById('aist').style.display='none';document.getElementById('aierr').style.display='block';document.getElementById('aierr').textContent=`❌ ${e.message}. Vérifiez votre clé API Anthropic et que le fichier est lisible.`;}
+  }catch(e){document.getElementById('aist').style.display='none';document.getElementById('aierr').style.display='block';document.getElementById('aierr').textContent=`${e.message}. Vérifiez votre clé API Anthropic et que le fichier est lisible.`;}
 }
 function applyAI(){
   if(!aiD)return;
@@ -806,7 +912,7 @@ function applyAI(){
   if(aiD.primes)document.getElementById('s-pri').value=aiD.primes;
   if(aiD.avantages)document.getElementById('s-avn').value=aiD.avantages;
   if(aiD.transport)document.getElementById('s-tra').value=aiD.transport;
-  mnual=true;closeMo();toast('✅ Formulaire pré-rempli — vérifiez et enregistrez','ok');
+  mnual=true;closeMo();toast('Formulaire pré-rempli — vérifiez et enregistrez','ok');
 }
 
 // ══ AIRTABLE ══
@@ -824,17 +930,17 @@ function showBanner(type,msg){const b=document.getElementById('atb');b.style.dis
 function hideBanner(){document.getElementById('atb').style.display='none';}
 
 async function syncAT(){
-  if(!cfg.apiKey||!cfg.baseId){showBanner('warn','⚠️ Airtable non configuré — cliquez sur ⚙️');return;}
+  if(!cfg.apiKey||!cfg.baseId){showBanner('warn','Airtable non configuré — cliquez sur Configuration');return;}
   setDot('loading','Synchronisation...');
   try{
     const records=await atAll(),remote=records.map(f2r).filter(s=>s.mois&&s.employeur),lp=sal.filter(s=>s.syncStatus!=='synced');
     sal=[...lp,...remote];remote.forEach(s=>{if(s.employeur&&!emps.includes(s.employeur))emps.push(s.employeur);});sv();
     let pushed=0;for(const s of lp){try{const r=await atAdd(s);s.airtableId=r.id;s.syncStatus='synced';pushed++;}catch(e){s.syncStatus='error';}}sv();
     setDot('connected',`Connecté · ${remote.length+pushed} fiches`);hideBanner();
-    toast(`✅ ${remote.length} fiches récupérées${pushed?`, ${pushed} envoyées`:''}`, 'ok');
+    toast(`${remote.length} fiches récupérées${pushed?`, ${pushed} envoyées`:''}`, 'ok');
     if(tab==='historique'){popF();renderH();}
     if(tab==='dashboard')renderDB();
-  }catch(e){setDot('error','Erreur connexion');showBanner('err',`❌ Airtable : ${e.message}`);}
+  }catch(e){setDot('error','Erreur connexion');showBanner('err',`Airtable : ${e.message}`);}
 }
 
 // ══ TOAST ══
@@ -844,11 +950,11 @@ let tt;function toast(msg,type='ok'){const el=document.getElementById('toast');e
 function init(){
   const th=localStorage.getItem('sal_t')||'dark';
   document.documentElement.setAttribute('data-theme',th);
-  document.getElementById('tbtn').textContent=th==='dark'?'☀️':'🌙';
+  document.getElementById('tbtn').innerHTML=th==='dark'?IC('sun'):IC('moon');
   document.getElementById('s-mois').value=new Date().toISOString().slice(0,7);
   popEmpSel();
   if(cfg.apiKey&&cfg.baseId){setDot('loading','Connexion...');syncAT();}
-  else{setDot('','Non configuré');showBanner('warn','⚠️ Airtable non configuré — cliquez sur ⚙️ pour configurer.');}
+  else{setDot('','Non configuré');showBanner('warn','Airtable non configuré — cliquez sur Configuration pour configurer.');}
 }
 init();
 </script>
