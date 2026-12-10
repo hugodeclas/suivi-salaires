@@ -275,6 +275,7 @@ tr:hover td{background:var(--row-hover);}
     <button class="btn bg" type="button" onclick="window.print()"><svg class="i"><use href="#i-list"/></svg> Imprimer / PDF</button>
   </div>
   <div id="an-kpi" class="kgrid"></div>
+  <div id="an-fc"></div>
   <div class="card">
     <div class="cct">Vérification de la déclaration de revenus</div>
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
@@ -1108,6 +1109,7 @@ function renderAnnuel(){
     <div class="kpi" style="--kc:var(--green)"><div class="kl">Net après PAS</div><div class="kv">${E(sum('net'))}</div></div>
     <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cotisations</div><div class="kv">${E(sum('cotisations'))}</div></div>
     <div class="kpi" style="--kc:#f0a04b"><div class="kl">Primes</div><div class="kv">${E(sum('primes'))}</div></div>`;
+  renderForecast(y);
   document.getElementById('an-decl').value=localStorage.getItem('sal_decl_'+y)||'';declRes();
   document.getElementById('an-tb').innerHTML=d.map(s=>`<tr><td>${FM(s.mois)}</td><td>${esc(s.employeur)}</td><td>${E(s.brut)}</td><td>${E(s.cotisations)}</td><td>${E(s.imposable)}</td><td>${E(s.pas)}</td><td>${E(s.net)}</td></tr>`).join('')+`<tr style="font-weight:600"><td colspan="2">Total ${y}</td><td>${E(sum('brut'))}</td><td>${E(sum('cotisations'))}</td><td>${E(imp)}</td><td>${E(pas)}</td><td>${E(sum('net'))}</td></tr>`;
   const ys=[...years].reverse();
@@ -1115,6 +1117,28 @@ function renderAnnuel(){
   document.getElementById('an-prog').innerHTML=st.map((r,i)=>{const p=i?st[i-1]:null,ch=p&&p.base?(r.base/p.base-1)*100:null;return `<tr><td>${r.y}</td><td>${r.n}</td><td>${E(r.base)}</td><td>${E(r.net)}</td><td>${ch===null?'—':`<span style="color:${ch>=0?'var(--green)':'var(--red)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`}</td></tr>`;}).join('');
   const bo=bdef();
   mk('c-prog',{type:'bar',data:{labels:st.map(r=>r.y),datasets:[{type:'bar',label:'Net moyen/mois',data:st.map(r=>Math.round(r.net)),backgroundColor:'rgba(94,201,148,.7)',borderRadius:6},{type:'line',label:'Brut de base moyen/mois',data:st.map(r=>Math.round(r.base)),borderColor:'#c8a96e',backgroundColor:'transparent',tension:.3,pointRadius:4}]},options:bo});
+}
+
+// ══ PRÉVISION DE FIN D'ANNÉE ══
+function renderForecast(y){
+  const el=document.getElementById('an-fc');
+  if(y!==String(new Date().getFullYear())){el.innerHTML='';return;}
+  const all=srt(),d=all.filter(s=>s.mois.startsWith(y)),pv=all.filter(s=>s.mois.startsWith(String(+y-1)));
+  if(!d.length){el.innerHTML='';return;}
+  const maxM=Math.max(...d.map(s=>+s.mois.slice(5,7))),miss=[];for(let m=maxM+1;m<=12;m++)miss.push(m);
+  if(!miss.length){el.innerHTML='';return;}
+  const K=['net','imposable','pas'],sum=(l,k)=>l.reduce((a,b)=>a+(b[k]||0),0);
+  const l3=d.slice(-3),avg=k=>sum(l3,k)/l3.length;
+  const cur={};K.forEach(k=>cur[k]=sum(d,k));
+  const pru={};K.forEach(k=>pru[k]=cur[k]+avg(k)*miss.length);
+  // saisonnier : mois manquants = même mois l'an dernier x évolution constatée sur les mois déjà passés
+  const common=d.filter(s=>pv.some(p=>p.mois.slice(5)===s.mois.slice(5)));
+  const pvc=pv.filter(p=>d.some(s=>s.mois.slice(5)===p.mois.slice(5)));
+  const sea={};K.forEach(k=>{
+    const gr=common.length&&sum(pvc,k)?Math.min(1.15,Math.max(.9,sum(common,k)/sum(pvc,k))):1;
+    let t=cur[k];miss.forEach(m=>{const pm=pv.filter(p=>+p.mois.slice(5)===m);t+=pm.length?sum(pm,k)*gr:avg(k);});sea[k]=t;});
+  const row=(n,o)=>`<tr><td>${n}</td><td>${E(o.net)}</td><td>${E(o.imposable)}</td><td>${E(o.pas)}</td></tr>`;
+  el.innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div style="padding:16px 20px 0"><div class="cct" style="margin-bottom:4px"><svg class="i"><use href="#i-trend"/></svg> Prévision ${y}</div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">${miss.length} bulletin(s) restant(s) : ${miss.map(m=>MN[m-1]).join(', ')}</div></div><div class="tw"><table><thead><tr><th></th><th>Net</th><th>Net imposable</th><th>PAS</th></tr></thead><tbody>${row('Déjà perçu',cur)}${row('Prévision prudente (moyenne des 3 derniers mois)',pru)}${row('Prévision saisonnière (mois de l\u2019an dernier ajustés)',sea)}</tbody></table></div></div>`;
 }
 
 // ══ SCÉNARIOS DE SIMULATION ══
