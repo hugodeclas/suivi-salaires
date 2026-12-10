@@ -1137,8 +1137,8 @@ function renderForecast(y){
   const sea={};K.forEach(k=>{
     const gr=common.length&&sum(pvc,k)?Math.min(1.15,Math.max(.9,sum(common,k)/sum(pvc,k))):1;
     let t=cur[k];miss.forEach(m=>{const pm=pv.filter(p=>+p.mois.slice(5)===m);t+=pm.length?sum(pm,k)*gr:avg(k);});sea[k]=t;});
-  const row=(n,o)=>`<tr><td>${n}</td><td>${E(o.net)}</td><td>${E(o.imposable)}</td><td>${E(o.pas)}</td></tr>`;
-  el.innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div style="padding:16px 20px 0"><div class="cct" style="margin-bottom:4px"><svg class="i"><use href="#i-trend"/></svg> Prévision ${y}</div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">${miss.length} bulletin(s) restant(s) : ${miss.map(m=>MN[m-1]).join(', ')}</div></div><div class="tw"><table><thead><tr><th></th><th>Net</th><th>Net imposable</th><th>PAS</th></tr></thead><tbody>${row('Déjà perçu',cur)}${row('Prévision prudente (moyenne des 3 derniers mois)',pru)}${row('Prévision saisonnière (mois de l\u2019an dernier ajustés)',sea)}</tbody></table></div></div>`;
+  const row=(n,o,h)=>`<tr><td style="white-space:nowrap">${n}${h?`<div style="font-size:11px;color:var(--muted);white-space:normal;margin-top:2px;max-width:220px">${h}</div>`:''}</td><td>${E(o.net)}</td><td>${E(o.imposable)}</td><td>${E(o.pas)}</td></tr>`;
+  el.innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div style="padding:16px 20px 0"><div class="cct" style="margin-bottom:4px"><svg class="i"><use href="#i-trend"/></svg> Prévision ${y}</div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">${miss.length} bulletin(s) restant(s) : ${miss.map(m=>MN[m-1]).join(', ')}</div></div><div class="tw"><table><thead><tr><th></th><th>Net</th><th>Net imposable</th><th>PAS</th></tr></thead><tbody>${row('Déjà perçu',cur)}${row('Prévision prudente',pru,'Moyenne des 3 derniers mois pour les mois restants')}${row('Prévision saisonnière',sea,'Mois de l\u2019an dernier, ajustés selon l\u2019évolution de cette année')}</tbody></table></div></div>`;
 }
 
 // ══ SCÉNARIOS DE SIMULATION ══
