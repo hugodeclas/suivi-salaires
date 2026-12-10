@@ -576,11 +576,13 @@ function renderDB(){
   const nz=data.filter(s=>s.brut>0),tm=nz.length?nz.reduce((a,b)=>a+b.cotisations/b.brut,0)/nz.length*100:0;
   const tPAS=data.reduce((a,b)=>a+(b.pas||0),0);
   const mb=data.reduce((a,b)=>a+b.brut,0)/data.length;
+  const impT=data.reduce((a,b)=>a+(b.imposable||0),0),tauxPAS=impT?tPAS/impT*100:0,tauxLast=last.imposable?(last.pas||0)/last.imposable*100:0;
   const d=prev?{p:((last.net-prev.net)/prev.net*100).toFixed(1),u:last.net>=prev.net}:null;
   document.getElementById('kzone').innerHTML=`
     <div class="kpi" style="--kc:var(--green)"><div class="kl">Dernier net</div><div class="kv">${E(last.net)}</div><div class="ks">${FM(last.mois)} · ${last.employeur}</div>${d?`<div class="kd ${d.u?'up':'down'}">${d.u?'▲':'▼'} ${Math.abs(d.p)}% vs mois préc.</div>`:''}</div>
     <div class="kpi" style="--kc:var(--accent)"><div class="kl">Dernier brut</div><div class="kv">${E(last.brut)}</div><div class="ks">Cotisations : ${E(last.cotisations)}</div></div>
     <div class="kpi" style="--kc:var(--red)"><div class="kl">Dernier PAS</div><div class="kv">${E(last.pas||0)}</div><div class="ks">Cumul PAS : ${E(tPAS)}</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kl">Taux PAS estimé</div><div class="kv">${tauxPAS.toFixed(1)}%</div><div class="ks">${lbl} · dernier mois : ${tauxLast.toFixed(1)}%</div></div>
     <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Net moyen/mois</div><div class="kv">${E(mn)}</div><div class="ks">${lbl} · ${data.length} mois</div></div>
     <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cumul net</div><div class="kv">${E(ta)}</div><div class="ks">${lbl} · brut moyen ${E(mb)}</div></div>
     ${goalKpi(fy)}
