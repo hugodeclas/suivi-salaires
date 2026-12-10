@@ -598,11 +598,11 @@ function renderDB(){
     return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:50%;background:${col};flex-shrink:0;display:inline-block"></span>${e}</div>`;
   }).join('');
   document.getElementById('bar-legend').innerHTML=legendHTML;
-  // Ligne de tendance : régression linéaire sur toute la période (droite lissée, pas de variations mensuelles)
-  const nT=data.length,mx=(nT-1)/2,my=data.reduce((a,b)=>a+b.net,0)/nT;
-  let sxy=0,sxx=0;data.forEach((s,i)=>{sxy+=(i-mx)*(s.net-my);sxx+=(i-mx)*(i-mx);});
-  const slope=sxx?sxy/sxx:0;
-  const trendData=data.map((s,i)=>my+slope*(i-mx));
+  // Ligne de tendance : moyenne glissante sur ~12 mois (lisse primes et mois atypiques, garde les grandes étapes)
+  const trendData=data.map((s,i)=>{
+    const win=data.slice(Math.max(0,i-6),Math.min(data.length,i+6));
+    return win.reduce((a,b)=>a+b.net,0)/win.length;
+  });
   mk('c-bar',{
     type:'bar',
     data:{
@@ -623,10 +623,10 @@ function renderDB(){
           data:trendData,
           borderColor:dark()?'#ffffffcc':'#444444cc',
           backgroundColor:'transparent',
-          borderWidth:2,
-          borderDash:[6,5],
+          borderDash:[],
+          borderWidth:3,
           pointRadius:0,
-          tension:0,
+          tension:.45,
           order:1
         }
       ]
