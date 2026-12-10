@@ -161,6 +161,12 @@ tr:hover td{background:var(--row-hover);}
 #lock input{max-width:200px;text-align:center;font-size:22px;letter-spacing:8px}
 #lock .err{color:var(--red);font-size:13px;min-height:18px}
 .hbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px}
+@media print{header,nav,.hbar,#toast,#lock,.btn,#dbalerts{display:none!important}body{background:#fff!important;color:#000!important}.card,.cc,.kpi{border-color:#ccc!important;box-shadow:none!important}}
+.al{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;font-size:13px;background:var(--card)}
+.al.warn{border-color:rgba(240,160,75,.45);background:rgba(240,160,75,.08)}
+.al.ok{border-color:rgba(94,201,148,.4);background:rgba(94,201,148,.07);color:var(--green)}
+.al.info{color:var(--muted)}
+.al button{padding:6px 12px;font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -181,6 +187,7 @@ tr:hover td{background:var(--row-hover);}
   <button class="nb" onclick="showTab('historique',this)"><svg class="i"><use href="#i-list"/></svg> Historique</button>
   <button class="nb" onclick="showTab('dashboard',this)"><svg class="i"><use href="#i-bars"/></svg> Dashboard</button>
   <button class="nb" onclick="showTab('comparatif',this)"><svg class="i"><use href="#i-scale"/></svg> Comparatif</button>
+  <button class="nb" onclick="showTab('annuel',this)"><svg class="i"><use href="#i-calendar"/></svg> Annuel</button>
   <button class="nb" onclick="showTab('simulation',this)"><svg class="i"><use href="#i-calc"/></svg> Simulation</button>
   <button class="nb" onclick="showTab('employeurs',this)"><svg class="i"><use href="#i-building"/></svg> Employeurs</button>
 </nav>
@@ -248,6 +255,7 @@ tr:hover td{background:var(--row-hover);}
     <div style="flex:1;min-width:140px"><label>Employeur</label><select id="db-emp" onchange="renderDB()"></select></div>
     <button class="btn bg" type="button" onclick="resetDB()" style="white-space:nowrap"><svg class="i"><use href="#i-refresh"/></svg> Réinitialiser</button>
   </div>
+  <div id="dbalerts"></div>
   <div id="kzone" class="kgrid"></div>
   <div class="g2">
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Évolution nette — 12 derniers mois</div><div class="ch"><canvas id="c-evo"></canvas></div></div>
@@ -258,6 +266,29 @@ tr:hover td{background:var(--row-hover);}
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-layers"/></svg> Net vs Brut — 12 mois</div><div class="ch"><canvas id="c-nb"></canvas></div></div>
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-receipt"/></svg> PAS mensuel</div><div class="ch"><canvas id="c-pas"></canvas></div></div>
   </div>
+</div>
+
+<!-- ═══ ANNUEL ═══ -->
+<div id="tab-annuel" style="display:none">
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+    <div style="flex:1;min-width:120px"><label>Année</label><select id="an-year" onchange="renderAnnuel()"></select></div>
+    <button class="btn bg" type="button" onclick="window.print()"><svg class="i"><use href="#i-list"/></svg> Imprimer / PDF</button>
+  </div>
+  <div id="an-kpi" class="kgrid"></div>
+  <div class="card">
+    <div class="cct">Vérification de la déclaration de revenus</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+      <div style="flex:1;min-width:200px"><label>Net imposable pré-rempli dans ma déclaration (€)</label><input type="number" step="0.01" id="an-decl" oninput="saveDecl()"></div>
+      <div id="an-decl-res" style="flex:2;min-width:220px;font-size:13px;color:var(--muted)"></div>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
+    <thead><tr><th>Mois</th><th>Employeur</th><th>Brut</th><th>Cotisations</th><th>Net imposable</th><th>PAS</th><th>Net</th></tr></thead>
+    <tbody id="an-tb"></tbody></table></div></div>
+  <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Progression de la rémunération par année</div><div class="ch"><canvas id="c-prog"></canvas></div></div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
+    <thead><tr><th>Année</th><th>Bulletins</th><th>Brut moyen/mois hors primes</th><th>Net moyen/mois</th><th>Évolution du brut de base</th></tr></thead>
+    <tbody id="an-prog"></tbody></table></div></div>
 </div>
 
 <!-- ═══ SIMULATION ═══ -->
@@ -290,6 +321,14 @@ tr:hover td{background:var(--row-hover);}
     </div>
   </div>
   <div id="sim-out"></div>
+  <div class="card" style="margin-top:20px">
+    <div class="cct"><svg class="i"><use href="#i-save"/></svg> Scénarios enregistrés</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px">
+      <div style="flex:1;min-width:180px"><label>Nom du scénario (offre actuelle saisie ci-dessus)</label><input type="text" id="sm-name" placeholder="ex. Offre Septeo 41k"></div>
+      <button class="btn bp" type="button" onclick="scSave()"><svg class="i"><use href="#i-save"/></svg> Enregistrer</button>
+    </div>
+    <div id="sim-sc"></div>
+  </div>
   <p style="font-size:12px;color:var(--muted);margin-top:8px">Participation / intéressement : comptés pour 90,3 % (CSG/CRDS déduites), en supposant qu\u2019ils sont placés sur un plan d\u2019épargne (donc non imposés). Estimation simplifiée : net avant impôt = brut × (1 − taux de cotisations), net après impôt = net × (1 − taux PAS). Les taux de PAS (actuel et offre) sont modifiables séparément. Le brut annuel de l'offre est réparti sur le nombre de mois choisi (12, 13…). Les primes sont ajoutées au brut. Taux réels variables selon statut, mutuelle, tickets resto, etc.</p>
 </div>
 
@@ -382,10 +421,10 @@ tr:hover td{background:var(--row-hover);}
     <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Charge ton bulletin en PDF ou image. L'IA extrait automatiquement toutes les informations.</p>
     <div class="upz" id="upz" onclick="document.getElementById('bfile').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
       <div class="icon"><svg class="i"><use href="#i-list"/></svg></div>
-      <strong>Clique ou glisse ton bulletin ici</strong>
-      <p>PDF, JPG, PNG — max 5 Mo</p>
+      <strong>Clique ou glisse tes bulletins ici</strong>
+      <p>PDF, JPG, PNG — un ou plusieurs fichiers à la fois</p>
     </div>
-    <input type="file" id="bfile" accept="application/pdf,image/*" style="display:none" onchange="handleBFile(this.files[0])"/>
+    <input type="file" id="bfile" accept="application/pdf,image/*" multiple style="display:none" onchange="handleFiles(this.files)"/>
     <img id="bprev"/>
     <div id="aist" style="display:none;text-align:center;padding:24px;color:var(--muted)">
       <div style="font-size:32px;margin-bottom:12px;animation:pulse 1s infinite"><svg class="i"><use href="#i-sparkle"/></svg></div>
@@ -425,7 +464,7 @@ function srt(l){return[...(l||sal)].sort((a,b)=>a.mois<b.mois?-1:1);}
 function dark(){return document.documentElement.getAttribute('data-theme')==='dark';}
 
 // ══ THÈME ══
-function toggleTheme(){const d=dark();document.documentElement.setAttribute('data-theme',d?'light':'dark');document.getElementById('tbtn').innerHTML=d?IC('moon'):IC('sun');localStorage.setItem('sal_t',d?'light':'dark');if(tab==='dashboard')renderDB();if(tab==='comparatif')renderCmp();if(tab==='simulation')renderSim();}
+function toggleTheme(){const d=dark();document.documentElement.setAttribute('data-theme',d?'light':'dark');document.getElementById('tbtn').innerHTML=d?IC('moon'):IC('sun');localStorage.setItem('sal_t',d?'light':'dark');if(tab==='dashboard')renderDB();if(tab==='comparatif')renderCmp();if(tab==='simulation')renderSim();if(tab==='annuel')renderAnnuel();}
 
 // ══ TABS ══
 function showTab(t,btn){
@@ -438,6 +477,7 @@ function showTab(t,btn){
   if(t==='dashboard')renderDB();
   if(t==='comparatif'){popCmp();renderCmp();}
   if(t==='simulation')initSim();
+  if(t==='annuel')renderAnnuel();
   if(t==='employeurs')renderEmps();
   if(t==='saisie')popEmpSel();
 }
@@ -563,7 +603,7 @@ function goalKpi(fy){
   return `<div class="kpi" style="--kc:var(--green)"><div class="kl">Objectif net ${y}</div><div class="kv">${p.toFixed(0)}%</div><div class="ks">${E(t)} / ${E(g)}</div><div style="height:5px;background:var(--border);border-radius:3px;margin-top:8px"><div style="height:5px;width:${p}%;background:var(--green);border-radius:3px"></div></div></div>`;
 }
 function renderDB(){
-  popDB();
+  popDB();renderAlerts();
   const fy=document.getElementById('db-year').value,fm=document.getElementById('db-month').value,fe=document.getElementById('db-emp').value;
   const data=srt().filter(s=>(!fy||s.mois?.slice(0,4)===fy)&&(!fm||s.mois?.slice(5,7)===fm)&&(!fe||s.employeur===fe));
   const lbl=[fm?MN[+fm-1]:'',fy,fe].filter(Boolean).join(' · ')||'toutes périodes';
@@ -687,6 +727,7 @@ function renderSim(){
   const g=id=>parseFloat(document.getElementById(id).value)||0;
   const net=(b,p,a,c,pt,pa,ex)=>{const nb=(b+p)*(1-c/100);const na=nb*(1-pt/100);const ext=(pa||0)*0.903+(ex||0);const t=na+a*12+ext;return{nb,na,ext,tot:t,m:t/12};};
   const A=net(g('sm-ab'),g('sm-ap'),g('sm-aa'),g('sm-ac'),g('sm-pas'),g('sm-apa'),g('sm-axt'));
+  renderSc(A,net);
   const om=parseInt(document.getElementById('sm-om').value);
   const ob=g('sm-ob');
   const out=document.getElementById('sim-out');
@@ -881,8 +922,8 @@ function closeMo(){document.querySelectorAll('.mo').forEach(m=>m.classList.remov
 document.querySelectorAll('.mo').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeMo();});});
 
 // ══ IMPORT BULLETIN IA ══
-function openAI(){if(!cfg.anthropicKey){toast('Ajoutez votre clé API Anthropic dans Configuration','err');openCfg();return;}document.getElementById('bprev').style.display='none';document.getElementById('bprev').src='';document.getElementById('aist').style.display='none';document.getElementById('aires').style.display='none';document.getElementById('aierr').style.display='none';document.getElementById('bapply').style.display='none';document.getElementById('upz').style.display='block';document.getElementById('bfile').value='';aiD=null;document.getElementById('mbul').classList.add('open');}
-function handleDrop(e){e.preventDefault();document.getElementById('upz').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleBFile(f);}
+function openAI(){const _b=document.getElementById('bapply');_b.onclick=applyAI;_b.innerHTML=IC('edit')+' Pré-remplir le formulaire';if(!cfg.anthropicKey){toast('Ajoutez votre clé API Anthropic dans Configuration','err');openCfg();return;}document.getElementById('bprev').style.display='none';document.getElementById('bprev').src='';document.getElementById('aist').style.display='none';document.getElementById('aires').style.display='none';document.getElementById('aierr').style.display='none';document.getElementById('bapply').style.display='none';document.getElementById('upz').style.display='block';document.getElementById('bfile').value='';aiD=null;document.getElementById('mbul').classList.add('open');}
+function handleDrop(e){e.preventDefault();document.getElementById('upz').classList.remove('drag');handleFiles(e.dataTransfer.files);}
 async function handleBFile(file){
   if(!file)return;
   const reader=new FileReader();
@@ -908,7 +949,7 @@ async function analyser(b64,mt){
 - Si absent : 0. Réponds UNIQUEMENT avec le JSON.`;
     const isPDF=mt==='application/pdf';
     const fc=isPDF?{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}:{type:'image',source:{type:'base64',media_type:mt,data:b64}};
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':cfg.anthropicKey,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-opus-4-5',max_tokens:500,messages:[{role:'user',content:[fc,{type:'text',text:prompt}]}]})});
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':cfg.anthropicKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-opus-4-5',max_tokens:500,messages:[{role:'user',content:[fc,{type:'text',text:prompt}]}]})});
     if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${res.status}`);}
     const d=await res.json();const txt=d.content?.[0]?.text||'';
     aiD=JSON.parse(txt.replace(/```json|```/g,'').trim());
@@ -989,7 +1030,7 @@ function exportCSV(){
   const rows=[cols.map(c=>c[1]).join(';')].concat(srt().map(r=>cols.map(c=>q(r[c[0]])).join(';')));
   const blob=new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='salaires.csv';document.body.appendChild(a);a.click();a.remove();
-  toast('Export généré','ok');
+  try{localStorage.setItem('sal_lastexp',String(Date.now()));}catch(e){}toast('Export généré','ok');if(tab==='dashboard')renderAlerts();
 }
 
 // ══ RAPPEL MENSUEL (.ics) ══
@@ -998,6 +1039,165 @@ function downloadReminder(){
   const ds=m.getFullYear()+String(m.getMonth()+1).padStart(2,'0')+'28';
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SuiviSalaires//FR','BEGIN:VEVENT','UID:suivi-salaires-rappel@local','DTSTAMP:'+ds+'T090000Z','DTSTART;VALUE=DATE:'+ds,'RRULE:FREQ=MONTHLY','SUMMARY:Ajouter le bulletin de salaire','DESCRIPTION:Importer le bulletin du mois dans Suivi Salaires.','BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:Bulletin de salaire','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='rappel-bulletin.ics';document.body.appendChild(a);a.click();a.remove();
+}
+
+// ══ ALERTES, CONTRÔLES ET SAUVEGARDE ══
+const pad2=n=>String(n).padStart(2,'0');
+const monthIdx=ym=>{const[y,m]=ym.split('-').map(Number);return y*12+m-1;};
+const median=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function checkAnom(){
+  const all=srt(),out=[];
+  if(all.length<2)return out;
+  const l24=all.slice(-24),seen={};
+  l24.forEach(s=>{const k=s.mois+'|'+s.employeur;if(seen[k])out.push('Doublon : '+FM(s.mois)+' · '+s.employeur);seen[k]=1;});
+  const l12=all.slice(-12);
+  const cr=l12.filter(s=>s.brut>0).map(s=>s.cotisations/s.brut*100),cm=median(cr);
+  const pr=l12.filter(s=>s.imposable>0).map(s=>(s.pas||0)/s.imposable*100),pm=median(pr);
+  l12.forEach(s=>{
+    if(s.brut>0&&Math.abs(s.cotisations/s.brut*100-cm)>2)out.push(FM(s.mois)+' : cotisations à '+(s.cotisations/s.brut*100).toFixed(1)+'% (habituel '+cm.toFixed(1)+'%)');
+    if(s.net>s.brut&&s.brut>0)out.push(FM(s.mois)+' : net supérieur au brut, à vérifier');
+    if(s.imposable>0&&Math.abs((s.pas||0)/s.imposable*100-pm)>2)out.push(FM(s.mois)+' : taux de PAS à '+((s.pas||0)/s.imposable*100).toFixed(1)+'% (habituel '+pm.toFixed(1)+'%)');
+  });
+  for(let i=Math.max(1,all.length-12);i<all.length;i++){
+    const a=all[i-1],b=all[i];
+    const gap=monthIdx(b.mois)-monthIdx(a.mois);
+    if(gap>1)out.push('Mois manquant entre '+FM(a.mois)+' et '+FM(b.mois));
+    if(gap===1){const ba=a.brut-(a.primes||0),bb=b.brut-(b.primes||0);if(ba>0&&Math.abs(bb/ba-1)>0.08)out.push(FM(b.mois)+' : brut hors primes '+(bb>=ba?'+':'')+((bb/ba-1)*100).toFixed(0)+'% vs mois précédent');}
+  }
+  return out;
+}
+function renderAlerts(){
+  const el=document.getElementById('dbalerts');if(!el)return;
+  let h='';const now=new Date();
+  const cur=now.getFullYear()+'-'+pad2(now.getMonth()+1);
+  const prevD=new Date(now.getFullYear(),now.getMonth()-1,1),prev=prevD.getFullYear()+'-'+pad2(prevD.getMonth()+1);
+  const exp=now.getDate()>=25?cur:prev;
+  const last=srt().pop();
+  if(sal.length&&(!last||last.mois<exp))h+=`<div class="al warn"><span>Bulletin de ${FM(exp)} pas encore enregistré</span><button class="btn bp" onclick="showTab('saisie',document.querySelector('.nb'));document.getElementById('s-mois').value='${exp}'">Ajouter</button></div>`;
+  const le=parseInt(localStorage.getItem('sal_lastexp')||'0');
+  if(sal.length){const d=le?Math.floor((Date.now()-le)/864e5):null;
+    if(d===null||d>30)h+=`<div class="al warn"><span>${d===null?'Aucune sauvegarde exportée':'Dernière sauvegarde il y a '+d+' jours'}</span><button class="btn bg" onclick="exportCSV()">Sauvegarder</button></div>`;}
+  const an=checkAnom();
+  if(sal.length>1){h+=an.length?`<div class="card" style="padding:16px 18px"><div class="cct" style="margin-bottom:8px">Contrôles des derniers bulletins</div>${an.map(m=>`<div class="al info">${esc(m)}</div>`).join('')}</div>`:'<div class="al ok">Aucune anomalie détectée sur les derniers bulletins</div>';}
+  el.innerHTML=h;
+}
+
+// ══ VUE ANNUELLE ══
+function saveDecl(){const y=document.getElementById('an-year').value;const v=document.getElementById('an-decl').value;try{if(v)localStorage.setItem('sal_decl_'+y,v);else localStorage.removeItem('sal_decl_'+y);}catch(e){}declRes();}
+function declRes(){
+  const y=document.getElementById('an-year').value;const d=srt().filter(s=>s.mois?.startsWith(y));
+  const imp=d.reduce((a,b)=>a+(b.imposable||0),0),v=parseFloat(document.getElementById('an-decl').value)||0,el=document.getElementById('an-decl-res');
+  if(!v){el.textContent='Saisis le montant de ta déclaration pour comparer à tes bulletins ('+E(imp)+' cumulés).';return;}
+  const diff=v-imp;
+  el.innerHTML=`Bulletins : <strong>${E(imp)}</strong> · Déclaration : <strong>${E(v)}</strong><br><span style="color:${Math.abs(diff)<50?'var(--green)':'var(--accent)'}">Écart : ${diff>=0?'+':''}${E(diff)}${Math.abs(diff)<50?' — cohérent':' — à vérifier (autres revenus, bulletin manquant, frais déduits ?)'}</span>`;
+}
+function renderAnnuel(){
+  const years=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort().reverse();
+  const sel=document.getElementById('an-year'),cv=sel.value;
+  sel.innerHTML=years.map(y=>`<option>${y}</option>`).join('');
+  sel.value=years.includes(cv)?cv:(years[0]||'');
+  const y=sel.value;
+  if(!y){document.getElementById('an-kpi').innerHTML='<div class="empty"><p>Aucune donnée</p></div>';return;}
+  const d=srt().filter(s=>s.mois?.startsWith(y)),sum=k=>d.reduce((a,b)=>a+(b[k]||0),0);
+  const imp=sum('imposable'),pas=sum('pas');
+  document.getElementById('an-kpi').innerHTML=`
+    <div class="kpi" style="--kc:var(--accent)"><div class="kl">Brut annuel</div><div class="kv">${E(sum('brut'))}</div><div class="ks">${d.length} bulletin(s)</div></div>
+    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Net imposable</div><div class="kv">${E(imp)}</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kl">PAS annuel</div><div class="kv">${E(pas)}</div><div class="ks">Taux ${imp?(pas/imp*100).toFixed(1):'0.0'}%</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kl">Net après PAS</div><div class="kv">${E(sum('net'))}</div></div>
+    <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cotisations</div><div class="kv">${E(sum('cotisations'))}</div></div>
+    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Primes</div><div class="kv">${E(sum('primes'))}</div></div>`;
+  document.getElementById('an-decl').value=localStorage.getItem('sal_decl_'+y)||'';declRes();
+  document.getElementById('an-tb').innerHTML=d.map(s=>`<tr><td>${FM(s.mois)}</td><td>${esc(s.employeur)}</td><td>${E(s.brut)}</td><td>${E(s.cotisations)}</td><td>${E(s.imposable)}</td><td>${E(s.pas)}</td><td>${E(s.net)}</td></tr>`).join('')+`<tr style="font-weight:600"><td colspan="2">Total ${y}</td><td>${E(sum('brut'))}</td><td>${E(sum('cotisations'))}</td><td>${E(imp)}</td><td>${E(pas)}</td><td>${E(sum('net'))}</td></tr>`;
+  const ys=[...years].reverse();
+  const st=ys.map(yy=>{const r=srt().filter(s=>s.mois?.startsWith(yy));return{y:yy,n:r.length,base:r.reduce((a,b)=>a+b.brut-(b.primes||0),0)/r.length,net:r.reduce((a,b)=>a+b.net,0)/r.length};});
+  document.getElementById('an-prog').innerHTML=st.map((r,i)=>{const p=i?st[i-1]:null,ch=p&&p.base?(r.base/p.base-1)*100:null;return `<tr><td>${r.y}</td><td>${r.n}</td><td>${E(r.base)}</td><td>${E(r.net)}</td><td>${ch===null?'—':`<span style="color:${ch>=0?'var(--green)':'var(--red)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`}</td></tr>`;}).join('');
+  const bo=bdef();
+  mk('c-prog',{type:'bar',data:{labels:st.map(r=>r.y),datasets:[{type:'bar',label:'Net moyen/mois',data:st.map(r=>Math.round(r.net)),backgroundColor:'rgba(94,201,148,.7)',borderRadius:6},{type:'line',label:'Brut de base moyen/mois',data:st.map(r=>Math.round(r.base)),borderColor:'#c8a96e',backgroundColor:'transparent',tension:.3,pointRadius:4}]},options:bo});
+}
+
+// ══ SCÉNARIOS DE SIMULATION ══
+const SC_IDS=['sm-ob','sm-om','sm-op','sm-oa','sm-oc','sm-opas','sm-opa','sm-oxt'];
+function scLoad(){try{return JSON.parse(localStorage.getItem('sal_sc')||'[]');}catch(e){return[];}}
+function scPut(l){try{localStorage.setItem('sal_sc',JSON.stringify(l));}catch(e){}}
+function scSave(){
+  if(!(parseFloat(document.getElementById('sm-ob').value)>0)){toast("Saisis d'abord le brut de l'offre",'err');return;}
+  const l=scLoad(),n=document.getElementById('sm-name').value.trim()||('Scénario '+(l.length+1)),v={};
+  SC_IDS.forEach(i=>v[i]=document.getElementById(i).value);
+  scPut(l.filter(x=>x.name!==n).concat([{name:n,v}]));
+  document.getElementById('sm-name').value='';renderSim();toast('Scénario enregistré','ok');
+}
+function scDel(i){const l=scLoad();l.splice(i,1);scPut(l);renderSim();}
+function scUse(i){const x=scLoad()[i];if(!x)return;SC_IDS.forEach(id=>document.getElementById(id).value=x.v[id]??'');renderSim();window.scrollTo({top:0,behavior:'smooth'});}
+function renderSc(A,net){
+  const el=document.getElementById('sim-sc'),l=scLoad();
+  if(!el)return;
+  if(!l.length){el.innerHTML='<p style="font-size:13px;color:var(--muted)">Aucun scénario enregistré. Renseigne une offre, donne-lui un nom et enregistre-la pour la comparer aux autres.</p>';return;}
+  const f=x=>parseFloat(x)||0;
+  el.innerHTML='<div class="tw"><table><thead><tr><th>Scénario</th><th>Brut</th><th>Mois</th><th>Net annuel</th><th>Net / mois</th><th>Écart vs actuel</th><th></th></tr></thead><tbody>'+l.map((x,i)=>{
+    const v=x.v,O=net(f(v['sm-ob']),f(v['sm-op']),f(v['sm-oa']),f(v['sm-oc']),f(v['sm-opas']),f(v['sm-opa']),f(v['sm-oxt'])),d=O.tot-A.tot;
+    return `<tr><td>${esc(x.name)}</td><td>${E(f(v['sm-ob']))}</td><td>${esc(v['sm-om'])}</td><td>${E(O.tot)}</td><td>${E(O.m)}</td><td style="color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':''}${E(d)}</td><td style="white-space:nowrap"><button class="btn bg" style="padding:6px 10px" onclick="scUse(${i})">Charger</button> <button class="btn bd" style="padding:6px 10px" onclick="scDel(${i})">Supprimer</button></td></tr>`;
+  }).join('')+'</tbody></table></div>';
+}
+
+// ══ IMPORT MULTIPLE DE BULLETINS ══
+let batch=[];
+function readB64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res({b64:e.target.result.split(',')[1],mt:file.type||'image/jpeg'});r.onerror=()=>rej(new Error('Lecture impossible'));r.readAsDataURL(file);});}
+async function callAI(b64,mt){
+  const prompt=`Tu es un expert en bulletins de salaire français. Analyse ce bulletin et extrais ces informations en JSON strict (sans markdown) :
+{"mois":"YYYY-MM","employeur":"nom","brut":0.00,"net":0.00,"imposable":0.00,"cotisations":0.00,"pas":0.00,"primes":0.00,"avantages":0.00,"transport":0.00}
+- mois : format YYYY-MM
+- brut : rémunération brute
+- cotisations : total cotisations salariales
+- pas : prélèvement à la source du mois
+- net : net à payer final (après PAS)
+- imposable : net fiscal
+- Si absent : 0. Réponds UNIQUEMENT avec le JSON.`;
+  const fc=mt==='application/pdf'?{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}:{type:'image',source:{type:'base64',media_type:mt,data:b64}};
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':cfg.anthropicKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-opus-4-5',max_tokens:500,messages:[{role:'user',content:[fc,{type:'text',text:prompt}]}]})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||'HTTP '+res.status);}
+  const d=await res.json();return JSON.parse((d.content?.[0]?.text||'').replace(/```json|```/g,'').trim());
+}
+async function handleFiles(fl){
+  fl=[...(fl||[])];if(!fl.length)return;
+  if(fl.length===1){handleBFile(fl[0]);return;}
+  document.getElementById('upz').style.display='none';document.getElementById('aires').style.display='none';document.getElementById('aierr').style.display='none';
+  const st=document.getElementById('aist');st.style.display='block';
+  const rows=[];
+  for(let i=0;i<fl.length;i++){
+    st.innerHTML=`<div style="margin-bottom:12px;animation:pulse 1s infinite">${IC('sparkle')}</div><div style="font-weight:500">Analyse ${i+1}/${fl.length}</div><div style="font-size:12px">${esc(fl[i].name)}</div>`;
+    try{const f=await readB64(fl[i]);rows.push({ok:true,file:fl[i].name,d:await callAI(f.b64,f.mt)});}
+    catch(e){rows.push({ok:false,file:fl[i].name,err:e.message});}
+  }
+  batch=rows;showBatch();
+}
+function normEmp(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function showBatch(){
+  document.getElementById('aist').style.display='none';
+  const ok=batch.map((r,i)=>({r,i})).filter(x=>x.r.ok).sort((a,b)=>(a.r.d.mois||'')<(b.r.d.mois||'')?-1:1);
+  let h=ok.map(({r,i})=>{
+    const d=r.d,en=emps.find(e=>normEmp(e)===normEmp(d.employeur))||d.employeur,dup=sal.some(s=>s.mois===d.mois&&normEmp(s.employeur)===normEmp(en));
+    return `<label class="air" style="cursor:pointer;gap:10px"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="bt-${i}" ${dup?'':'checked'} style="width:auto"><span class="ail">${FM(d.mois)||esc(d.mois)} · ${esc(en)}</span></span><span class="aiv">${E(d.brut)} → ${E(d.net)}${dup?' <span style="color:var(--accent)">(déjà enregistré)</span>':''}</span></label>`;
+  }).join('');
+  h+=batch.filter(r=>!r.ok).map(r=>`<div class="air" style="color:var(--red)"><span>${esc(r.file)}</span><span>${esc(r.err)}</span></div>`).join('');
+  document.getElementById('aishow').innerHTML=h||'Aucun bulletin lu';
+  document.getElementById('aires').style.display='block';
+  const b=document.getElementById('bapply');b.style.display=ok.length?'':'none';b.onclick=applyBatch;b.innerHTML=IC('save')+' Enregistrer la sélection';
+}
+async function applyBatch(){
+  const sel=batch.map((r,i)=>({r,i})).filter(x=>x.r.ok&&document.getElementById('bt-'+x.i)?.checked);
+  if(!sel.length){toast('Rien de sélectionné','err');return;}
+  const recs=[];
+  sel.forEach(({r},k)=>{
+    const d=r.d;let en=emps.find(e=>normEmp(e)===normEmp(d.employeur));
+    if(!en){en=d.employeur;if(en)emps.push(en);}
+    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+k,airtableId:null,syncStatus:'local',createdAt:new Date().toISOString(),mois:d.mois,employeur:en,brut:d.brut||0,net:d.net||0,imposable:d.imposable||0,cotisations:d.cotisations||0,pas:d.pas||0,primes:d.primes||0,avantages:d.avantages||0,transport:d.transport||0,notes:''};
+    sal.push(rec);recs.push(rec);
+  });
+  sv();closeMo();popEmpSel();toast(recs.length+' bulletin(s) enregistré(s)','ok');
+  if(cfg.apiKey&&cfg.baseId){let bad=0;for(const rec of recs){try{const r=await atAdd(rec);rec.airtableId=r.id;rec.syncStatus='synced';}catch(e){rec.syncStatus='error';bad++;}}sv();toast(bad?bad+' erreur(s) de synchronisation Airtable':'Synchronisé avec Airtable',bad?'err':'ok');}
+  if(tab==='historique'){popF();renderH();}if(tab==='dashboard')renderDB();
 }
 
 // ══ INIT ══
