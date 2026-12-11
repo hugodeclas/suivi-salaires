@@ -145,8 +145,13 @@ tr:hover td{background:var(--row-hover);}
 .yr-pill.selected{border-color:var(--border);font-weight:600;}
 .yr-pill:hover:not(.selected){border-color:var(--muted);color:var(--text);}
 
+.empctl{display:flex;gap:8px;align-items:center}
 @media(max-width:700px){
   main{padding:12px;}
+  #tab-employeurs .sh{flex-direction:column;align-items:stretch;gap:12px}
+  .empctl{flex-direction:column-reverse;align-items:stretch;width:100%}
+  .empadd{width:100%;min-height:48px;justify-content:center;font-size:15px}
+  .empsort button{flex:1;padding:12px 4px!important}
   .g2,.g3,.g4,.g5{grid-template-columns:1fr;}
   .kgrid{grid-template-columns:1fr 1fr;}
 }
@@ -393,14 +398,14 @@ tr:hover td{background:var(--row-hover);}
 <div id="tab-employeurs" style="display:none">
   <div class="sh">
     <div class="ct" style="margin:0"><svg class="i"><use href="#i-building"/></svg> Employeurs</div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <div style="display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+    <div class="empctl">
+      <div class="empsort" style="display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden">
         <button id="sort-alpha" onclick="setEmpSort('alpha')" style="padding:8px 12px;background:var(--accent);color:#12100a;border:none;border-right:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">A→Z</button>
         <button id="sort-zalpha" onclick="setEmpSort('zalpha')" style="padding:8px 12px;background:transparent;color:var(--muted);border:none;border-right:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Z→A</button>
         <button id="sort-chrono" onclick="setEmpSort('chrono')" style="padding:8px 12px;background:transparent;color:var(--muted);border:none;border-right:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">↑ Chrono</button>
         <button id="sort-antichrono" onclick="setEmpSort('antichrono')" style="padding:8px 12px;background:transparent;color:var(--muted);border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">↓ Récent</button>
       </div>
-      <button class="btn bp" onclick="openNewEmp()">+ Ajouter</button>
+      <button class="btn bp empadd" onclick="openNewEmp()">+ Ajouter un employeur</button>
     </div>
   </div>
   <div id="emplist"></div>
