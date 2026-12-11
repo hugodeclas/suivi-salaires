@@ -272,7 +272,7 @@ tr:hover td{background:var(--row-hover);}
 <div id="tab-annuel" style="display:none">
   <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
     <div style="flex:1;min-width:120px"><label>Année</label><select id="an-year" onchange="renderAnnuel()"></select></div>
-    <button class="btn bg" type="button" onclick="window.print()"><svg class="i"><use href="#i-list"/></svg> Imprimer / PDF</button>
+    <button class="btn bg" type="button" id="an-pdf" onclick="exportPDF()"><svg class="i"><use href="#i-list"/></svg> Exporter en PDF</button>
   </div>
   <div id="an-kpi" class="kgrid"></div>
   <div id="an-fc"></div>
@@ -1117,6 +1117,43 @@ function renderAnnuel(){
   document.getElementById('an-prog').innerHTML=st.map((r,i)=>{const p=i?st[i-1]:null,ch=p&&p.base?(r.base/p.base-1)*100:null;return `<tr><td>${r.y}</td><td>${r.n}</td><td>${E(r.base)}</td><td>${E(r.net)}</td><td>${ch===null?'—':`<span style="color:${ch>=0?'var(--green)':'var(--red)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`}</td></tr>`;}).join('');
   const bo=bdef();
   mk('c-prog',{type:'bar',data:{labels:st.map(r=>r.y),datasets:[{type:'bar',label:'Net moyen/mois',data:st.map(r=>Math.round(r.net)),backgroundColor:'rgba(94,201,148,.7)',borderRadius:6},{type:'line',label:'Brut de base moyen/mois',data:st.map(r=>Math.round(r.base)),borderColor:'#c8a96e',backgroundColor:'transparent',tension:.3,pointRadius:4}]},options:bo});
+}
+
+// ══ EXPORT PDF ══
+function loadScript(src){return new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('Chargement impossible, vérifie ta connexion'));document.head.appendChild(t);});}
+async function exportPDF(){
+  const btn=document.getElementById('an-pdf');
+  try{
+    btn.disabled=true;toast('Création du PDF...','info');
+    if(!window.jspdf){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    }
+    const y=document.getElementById('an-year').value,d=srt().filter(x=>x.mois?.startsWith(y));
+    if(!d.length){toast('Aucune donnée pour cette année','err');return;}
+    const f=n=>E(n).replace(/[  ]/g,' '),sum=k=>d.reduce((a,b)=>a+(b[k]||0),0);
+    const doc=new window.jspdf.jsPDF();
+    doc.setFontSize(18);doc.text('Récapitulatif salaires '+y,14,18);
+    doc.setFontSize(9);doc.setTextColor(120);doc.text('Édité le '+new Date().toLocaleDateString('fr-FR')+' · '+d.length+' bulletin(s)',14,24);
+    doc.setTextColor(0);
+    const imp=sum('imposable'),pas=sum('pas');
+    doc.autoTable({startY:30,theme:'grid',styles:{fontSize:10},headStyles:{fillColor:[200,169,110]},head:[['Synthèse','Montant']],body:[
+      ['Brut annuel',f(sum('brut'))],['Cotisations salariales',f(sum('cotisations'))],['Net imposable',f(imp)],['PAS ('+(imp?(pas/imp*100).toFixed(1):'0.0')+' %)',f(pas)],['Net après PAS',f(sum('net'))],['Primes',f(sum('primes'))]]});
+    const decl=parseFloat(localStorage.getItem('sal_decl_'+y))||0;
+    let yy=doc.lastAutoTable.finalY+6;
+    if(decl){doc.setFontSize(10);doc.text('Net imposable déclaré : '+f(decl)+' · écart avec les bulletins : '+f(decl-imp),14,yy);yy+=6;}
+    doc.autoTable({startY:yy+2,theme:'striped',styles:{fontSize:8.5},headStyles:{fillColor:[40,44,60]},head:[['Mois','Employeur','Brut','Cotisations','Net imposable','PAS','Net']],
+      body:d.map(x=>[FM(x.mois),x.employeur,f(x.brut),f(x.cotisations),f(x.imposable),f(x.pas),f(x.net)]).concat([['Total','',f(sum('brut')),f(sum('cotisations')),f(imp),f(pas),f(sum('net'))]]),
+      didParseCell:h=>{if(h.row.index===d.length)h.cell.styles.fontStyle='bold';}});
+    const blob=doc.output('blob'),name='salaires-'+y+'.pdf',file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'Salaires '+y});}catch(e){if(e.name!=='AbortError')throw e;}
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    }
+    toast('PDF prêt','ok');
+  }catch(e){toast('PDF : '+e.message,'err');}
+  finally{btn.disabled=false;}
 }
 
 // ══ PRÉVISION DE FIN D'ANNÉE ══
