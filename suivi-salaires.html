@@ -1311,19 +1311,68 @@ async function exportPDF(){
     const y=document.getElementById('an-year').value,d=srt().filter(x=>x.mois?.startsWith(y));
     if(!d.length){toast('Aucune donnée pour cette année','err');return;}
     const f=n=>E(n).replace(/[  ]/g,' '),sum=k=>d.reduce((a,b)=>a+(b[k]||0),0);
-    const doc=new window.jspdf.jsPDF();
-    doc.setFontSize(18);doc.text('Récapitulatif salaires '+y,14,18);
-    doc.setFontSize(9);doc.setTextColor(120);doc.text('Édité le '+new Date().toLocaleDateString('fr-FR')+' · '+d.length+' bulletin(s)',14,24);
-    doc.setTextColor(0);
-    const imp=sum('imposable'),pas=sum('pas');
-    doc.autoTable({startY:30,theme:'grid',styles:{fontSize:10},headStyles:{fillColor:[200,169,110]},head:[['Synthèse','Montant']],body:[
-      ['Brut annuel',f(sum('brut'))],['Cotisations salariales',f(sum('cotisations'))],['Net imposable',f(imp)],['PAS ('+(imp?(pas/imp*100).toFixed(1):'0.0')+' %)',f(pas)],['Net après PAS',f(sum('net'))],['Primes',f(sum('primes'))]].concat(sum('tickets')?[['Tickets resto (employeur)',f(sum('tickets'))]]:[])});
-    const decl=parseFloat(localStorage.getItem('sal_decl_'+y))||0;
-    let yy=doc.lastAutoTable.finalY+6;
-    if(decl){doc.setFontSize(10);doc.text('Net imposable déclaré : '+f(decl)+' · écart avec les bulletins : '+f(decl-imp),14,yy);yy+=6;}
-    doc.autoTable({startY:yy+2,theme:'striped',styles:{fontSize:8.5},headStyles:{fillColor:[40,44,60]},head:[['Mois','Employeur','Brut','Cotisations','Net imposable','PAS','Net']],
-      body:d.map(x=>[FM(x.mois),x.employeur,f(x.brut),f(x.cotisations),f(x.imposable),f(x.pas),f(x.net)]).concat([['Total','',f(sum('brut')),f(sum('cotisations')),f(imp),f(pas),f(sum('net'))]]),
-      didParseCell:h=>{if(h.row.index===d.length)h.cell.styles.fontStyle='bold';}});
+    const NAVY=[18,22,34],GOLD=[200,169,110],GREEN=[62,160,112],RED=[200,84,96],GREY=[112,118,134],LIGHT=[247,246,242];
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=14;
+    const imp=sum('imposable'),pas=sum('pas'),net=sum('net'),n=d.length;
+    // bandeau
+    doc.setFillColor(...NAVY);doc.rect(0,0,W,34,'F');doc.setFillColor(...GOLD);doc.rect(0,34,W,1.2,'F');
+    doc.setTextColor(...GOLD);doc.setFont('helvetica','bold');doc.setFontSize(21);doc.text('Récapitulatif de rémunération',M,16);
+    doc.setTextColor(235,235,235);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Année '+y+' · '+n+' bulletin'+(n>1?'s':''),M,24);
+    doc.setFontSize(8.5);doc.setTextColor(170,175,190);doc.text('Édité le '+new Date().toLocaleDateString('fr-FR'),W-M,24,{align:'right'});
+    doc.setFontSize(9);doc.setTextColor(...GOLD);doc.text('SUIVI SALAIRES',W-M,15,{align:'right'});
+    // tuiles
+    const tile=(x,yy,w,label,val,col,sub)=>{
+      doc.setFillColor(...LIGHT);doc.setDrawColor(228,226,218);doc.roundedRect(x,yy,w,22,2,2,'FD');
+      doc.setFillColor(...col);doc.roundedRect(x,yy,1.6,22,0.8,0.8,'F');
+      doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...GREY);doc.text(label.toUpperCase(),x+5,yy+6.5);
+      doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.setTextColor(...NAVY);doc.text(val,x+5,yy+14.5);
+      if(sub){doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...GREY);doc.text(sub,x+5,yy+19.5);}
+    };
+    const tw=(W-2*M-9)/4,ty=42,tg=3;
+    const rate=imp?(pas/imp*100).toFixed(1).replace('.',','):'0,0';
+    const t1=[['Brut annuel',f(sum('brut')),GOLD,''],['Net imposable',f(imp),[90,130,220],''],['PAS',f(pas),RED,'Taux '+rate+' %'],['Net après PAS',f(net),GREEN,'Moy. '+f(net/n)+' / mois']];
+    t1.forEach((t,i)=>tile(M+i*(tw+tg),ty,tw,t[0],t[1],t[2],t[3]));
+    const t2=[['Cotisations',f(sum('cotisations')),[160,110,190],''],['Primes',f(sum('primes')),[230,150,60],''],['Tickets resto',f(sum('tickets')),[90,160,220],'Part employeur'],['Avantages',f(sum('avantages')),GREY,'']];
+    t2.forEach((t,i)=>tile(M+i*(tw+tg),ty+25,tw,t[0],t[1],t[2],t[3]));
+    // graphique net mensuel
+    let yy=ty+58;
+    doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...NAVY);doc.text('Net mensuel',M,yy);
+    const ch=28,cx=M,cw=W-2*M,base=yy+4+ch,byM={};d.forEach(x=>byM[+x.mois.slice(5,7)]=x.net);
+    const mx=Math.max(...d.map(x=>x.net),1),bw=cw/12;
+    doc.setDrawColor(228,226,218);doc.setLineWidth(.2);doc.line(cx,base,cx+cw,base);
+    const avg=net/n;doc.setDrawColor(...GOLD);doc.setLineDashPattern([1.2,1.2],0);const ay=base-avg/mx*ch;doc.line(cx,ay,cx+cw,ay);doc.setLineDashPattern([],0);
+    for(let m=1;m<=12;m++){
+      const v=byM[m],x=cx+(m-1)*bw+bw*.18;
+      if(v!=null){const h=v/mx*ch;doc.setFillColor(...GREEN);doc.roundedRect(x,base-h,bw*.64,h,1,1,'F');doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...GREY);doc.text(String(Math.round(v)),x+bw*.32,base-h-1.2,{align:'center'});}
+      doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...GREY);doc.text(MN[m-1].slice(0,3),x+bw*.32,base+4,{align:'center'});
+    }
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...GOLD);doc.text('- - -  moyenne '+f(avg)+' / mois',W-M,yy,{align:'right'});
+    // tableau détail
+    yy=base+10;
+    doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...NAVY);doc.text('Détail mensuel',M,yy);
+    const R={halign:'right'};
+    doc.autoTable({startY:yy+3,margin:{left:M,right:M,bottom:16},theme:'plain',
+      styles:{fontSize:8,cellPadding:1.6,textColor:NAVY,lineColor:[232,230,222],lineWidth:{bottom:.2}},
+      headStyles:{fillColor:NAVY,textColor:GOLD,fontStyle:'bold',fontSize:7.5,lineWidth:0},
+      alternateRowStyles:{fillColor:[251,250,247]},
+      columnStyles:{2:R,3:R,4:R,5:R,6:R},
+      head:[['Mois','Employeur','Brut','Cotisations','Net imposable','PAS','Net']],
+      body:d.map(x=>[FM(x.mois),x.employeur,f(x.brut),f(x.cotisations),f(x.imposable),f(x.pas),f(x.net)]).concat([['Total','',f(sum('brut')),f(sum('cotisations')),f(imp),f(pas),f(net)]]),
+      didParseCell:h=>{if(h.section==='head'&&h.column.index>=2)h.cell.styles.halign='right';if(h.section==='body'&&h.row.index===d.length){h.cell.styles.fontStyle='bold';h.cell.styles.fillColor=[243,236,220];h.cell.styles.textColor=NAVY;}}});
+    // estimation fiscale
+    try{
+      const c=irLoad(),parts=parseFloat(c.parts)||1,fr=parseFloat(c.fr)||0,ot=parseFloat(c.ot)||0,pt=projTot(y),decl=parseFloat(localStorage.getItem('sal_decl_'+y))||0;
+      const base2=decl||pt.imp,r=irCalc(base2,parts,fr,ot),solde=r.impot-pt.pas;
+      let y2=doc.lastAutoTable.finalY+9;if(y2>238){doc.addPage();y2=20;}
+      doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...NAVY);doc.text('Estimation de l’impôt sur le revenu',M,y2);
+      doc.autoTable({startY:y2+3,margin:{left:M,right:M,bottom:16},theme:'plain',styles:{fontSize:8.5,cellPadding:2.2,textColor:NAVY,lineColor:[232,230,222],lineWidth:{bottom:.2}},columnStyles:{1:R},
+        body:[['Net imposable retenu'+(decl?' (déclaration)':pt.est?' (avec estimation des mois restants)':''),f(base2)],['Impôt estimé ('+parts+' part'+(parts>1?'s':'')+', taux moyen '+(r.taux*100).toFixed(1).replace('.',',')+' %)',f(r.impot)],['PAS versé'+(pt.est&&!decl?' (estimé)':''),f(pt.pas)],[solde>0?'Complément à prévoir':'Remboursement probable',f(Math.abs(solde))]],
+        didParseCell:h=>{if(h.row.index===3){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=solde>0?[200,120,30]:GREEN;}}});
+      doc.setFont('helvetica','italic');doc.setFontSize(7);doc.setTextColor(...GREY);doc.text('Estimation simplifiée (barème des revenus 2025), hors réductions et crédits d’impôt. Ne remplace pas l’avis d’imposition.',M,doc.lastAutoTable.finalY+5);
+    }catch(e){}
+    // pieds de page
+    const np=doc.getNumberOfPages();
+    for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(228,226,218);doc.setLineWidth(.2);doc.line(M,284,W-M,284);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...GREY);doc.text('Suivi Salaires · '+y,M,289);doc.text('Page '+i+' / '+np,W-M,289,{align:'right'});}
     const blob=doc.output('blob'),name='salaires-'+y+'.pdf',file=new File([blob],name,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:'Salaires '+y});}catch(e){if(e.name!=='AbortError')throw e;}
