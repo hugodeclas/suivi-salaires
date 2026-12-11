@@ -146,10 +146,17 @@ tr:hover td{background:var(--row-hover);}
 .yr-pill:hover:not(.selected){border-color:var(--muted);color:var(--text);}
 
 .empctl{display:flex;gap:8px;align-items:center}
+.emphead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.empact{display:flex;gap:8px}
+.empact .btn{min-width:130px;min-height:44px;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:0 14px;box-sizing:border-box}
 @media(max-width:700px){
   main{padding:12px;}
   #tab-employeurs .sh{flex-direction:column;align-items:stretch;gap:12px}
   .empctl{flex-direction:column-reverse;align-items:stretch;width:100%}
+  .emphead{flex-direction:column;align-items:stretch}
+  .empact{width:100%}
+  .empact .btn{flex:1;min-width:0}
+  #emplist .g5{grid-template-columns:1fr 1fr;gap:14px}
   .empadd{width:100%;min-height:48px;justify-content:center;font-size:15px}
   .empsort button{flex:1;padding:12px 4px!important}
   .g2,.g3,.g4,.g5{grid-template-columns:1fr;}
@@ -954,7 +961,7 @@ function renderEmps(){
     const tN=data.reduce((a,b)=>a+b.net,0),tB=data.reduce((a,b)=>a+b.brut,0),mN=data.length?tN/data.length:0,tP=data.reduce((a,b)=>a+(b.pas||0),0);
     const col=CL[i%CL.length];
     return `<div class="card" style="border-left:3px solid ${col};margin-bottom:16px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+      <div class="emphead">
         <div>
           <div style="display:flex;align-items:center;gap:10px">
             <div style="width:10px;height:10px;border-radius:50%;background:${col};flex-shrink:0"></div>
@@ -962,7 +969,7 @@ function renderEmps(){
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px;margin-left:20px">${s[0]?FM(s[0].mois):'—'}${s.length>1?' → '+FM(s[s.length-1].mois):''} · ${data.length} fiche(s)</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn bg" onclick="openEditEmp(${EL.push(emp)-1})"><svg class="i"><use href="#i-edit"/></svg> ${emp?'Modifier':'Attribuer'}</button>${emp?`<button class="btn bd" onclick="delEmp(${EL.length-1})"><svg class="i"><use href="#i-trash"/></svg> Supprimer</button>`:''}</div>
+        <div class="empact"><button class="btn bg" onclick="openEditEmp(${EL.push(emp)-1})"><svg class="i"><use href="#i-edit"/></svg> ${emp?'Modifier':'Attribuer'}</button>${emp?`<button class="btn bd" onclick="delEmp(${EL.length-1})"><svg class="i"><use href="#i-trash"/></svg> Supprimer</button>`:''}</div>
       </div>
       <div class="g5">
         <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Total net</div><div style="font-size:18px;font-weight:700;color:var(--green)">${E(tN)}</div></div>
