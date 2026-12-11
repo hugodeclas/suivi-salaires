@@ -217,8 +217,9 @@ tr:hover td{background:var(--row-hover);}
       <div><label>Primes / Bonus (€)</label><input type="number" id="s-pri" placeholder="0.00" step="0.01" oninput="calcNet()"/></div>
       <div><label>Remb. transport (€)</label><input type="number" id="s-tra" placeholder="0.00" step="0.01"/></div>
     </div>
-    <div class="g2 fg">
+    <div class="g3 fg">
       <div><label>Avantages en nature (€)</label><input type="number" id="s-avn" placeholder="0.00" step="0.01"/></div>
+      <div><label>Tickets resto — part employeur (€)</label><input type="number" id="s-tkt" placeholder="0.00" step="0.01"/></div>
       <div><label>Notes</label><input type="text" id="s-not" placeholder="Augmentation, 13e mois..."/></div>
     </div>
     <div style="display:flex;gap:12px;align-items:center">
@@ -283,10 +284,24 @@ tr:hover td{background:var(--row-hover);}
       <div id="an-decl-res" style="flex:2;min-width:220px;font-size:13px;color:var(--muted)"></div>
     </div>
   </div>
+  <div class="card">
+    <div class="cct"><svg class="i"><use href="#i-calc"/></svg> Estimation de l\u2019impôt sur le revenu</div>
+    <div class="g3 fg">
+      <div><label>Nombre de parts</label><select id="ir-parts" onchange="irSave()"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option><option>3.5</option><option>4</option></select></div>
+      <div><label>Frais réels (€) — remplace l\u2019abattement de 10 %</label><input type="number" step="0.01" id="ir-fr" placeholder="0" oninput="irSave()"></div>
+      <div><label>Autres revenus imposables (€)</label><input type="number" step="0.01" id="ir-ot" placeholder="0" oninput="irSave()"></div>
+    </div>
+    <div id="ir-out"></div>
+  </div>
   <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
     <thead><tr><th>Mois</th><th>Employeur</th><th>Brut</th><th>Cotisations</th><th>Net imposable</th><th>PAS</th><th>Net</th></tr></thead>
     <tbody id="an-tb"></tbody></table></div></div>
   <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Progression de la rémunération par année</div><div class="ch"><canvas id="c-prog"></canvas></div></div>
+  <div class="card">
+    <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Pouvoir d\u2019achat réel</div>
+    <div id="an-infl"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Inflation annuelle retenue (INSEE, modifiable)</summary><div id="an-infl-in" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"></div></details>
+  </div>
   <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
     <thead><tr><th>Année</th><th>Bulletins</th><th>Brut moyen/mois hors primes</th><th>Net moyen/mois</th><th>Évolution du brut de base</th></tr></thead>
     <tbody id="an-prog"></tbody></table></div></div>
@@ -321,7 +336,21 @@ tr:hover td{background:var(--row-hover);}
       </div>
     </div>
   </div>
+  <div class="card">
+    <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Projection sur plusieurs années</div>
+    <div class="g3 fg">
+      <div><label>Augmentation annuelle actuelle (%)</label><input type="number" step="0.1" id="sm-ga" value="2" oninput="renderSim()"></div>
+      <div><label>Augmentation annuelle offre (%)</label><input type="number" step="0.1" id="sm-go" value="2" oninput="renderSim()"></div>
+      <div><label>Horizon</label><select id="sm-ny" onchange="renderSim()"><option value="1">1 an</option><option value="2">2 ans</option><option value="3" selected>3 ans</option><option value="4">4 ans</option><option value="5">5 ans</option></select></div>
+    </div>
+    <div class="g2 fg">
+      <div><label>Brut annuel de l\u2019offre après révision (€) — optionnel</label><input type="number" id="sm-rv" placeholder="ex. 42000" oninput="renderSim()"></div>
+      <div><label>Révision après (mois)</label><input type="number" id="sm-rvm" value="6" oninput="renderSim()"></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted)">Les frais de déplacement que tu perdrais se saisissent dans « Autres revenus nets annuels » de la situation actuelle (côté offre : 0).</p>
+  </div>
   <div id="sim-out"></div>
+  <div id="sim-h"></div>
   <div class="card" style="margin-top:20px">
     <div class="cct"><svg class="i"><use href="#i-save"/></svg> Scénarios enregistrés</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px">
@@ -487,7 +516,7 @@ function showTab(t,btn){
 function popEmpSel(){const s=document.getElementById('s-emp');const c=s.value;s.innerHTML='<option value="">-- Sélectionner --</option>'+emps.map(e=>`<option>${e}</option>`).join('');if(c)s.value=c;}
 function calcNet(){if(mnual)return;const b=parseFloat(document.getElementById('s-brut').value)||0,c=parseFloat(document.getElementById('s-cot').value)||0,p=parseFloat(document.getElementById('s-pri').value)||0,n=b-c+p;document.getElementById('s-net').value=n>0?n.toFixed(2):'';document.getElementById('netprev').textContent=n>0?`Net estimé : ${E(n)}`:'`';}
 function flagMN(){mnual=true;}
-function resetForm(){['s-mois','s-brut','s-net','s-imp','s-cot','s-pas','s-pri','s-tra','s-avn','s-not'].forEach(id=>document.getElementById(id).value='');document.getElementById('s-mois').value=new Date().toISOString().slice(0,7);mnual=false;document.getElementById('netprev').textContent='';}
+function resetForm(){['s-mois','s-brut','s-net','s-imp','s-cot','s-pas','s-pri','s-tra','s-tkt','s-avn','s-not'].forEach(id=>document.getElementById(id).value='');document.getElementById('s-mois').value=new Date().toISOString().slice(0,7);mnual=false;document.getElementById('netprev').textContent='';}
 function cancelEdit(){editId=null;mnual=false;document.getElementById('ftitle').textContent='Nouveau bulletin';document.getElementById('bsave').textContent='Enregistrer';document.getElementById('bcancel').style.display='none';resetForm();}
 
 function openEdit(id){
@@ -505,6 +534,7 @@ function openEdit(id){
   document.getElementById('s-pas').value=r.pas||'';
   document.getElementById('s-pri').value=r.primes||'';
   document.getElementById('s-tra').value=r.transport||'';
+  document.getElementById('s-tkt').value=r.tickets||'';
   document.getElementById('s-avn').value=r.avantages||'';
   document.getElementById('s-not').value=r.notes||'';
   mnual=true;
@@ -523,6 +553,7 @@ async function sauvegarder(){
     pas:parseFloat(document.getElementById('s-pas').value)||0,
     primes:parseFloat(document.getElementById('s-pri').value)||0,
     transport:parseFloat(document.getElementById('s-tra').value)||0,
+    tickets:parseFloat(document.getElementById('s-tkt').value)||0,
     avantages:parseFloat(document.getElementById('s-avn').value)||0,
     notes:document.getElementById('s-not').value
   };
@@ -732,7 +763,7 @@ function renderSim(){
   const om=parseInt(document.getElementById('sm-om').value);
   const ob=g('sm-ob');
   const out=document.getElementById('sim-out');
-  if(!ob){out.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-calc"/></svg></div><p>Saisis le brut annuel de l\'offre pour lancer la comparaison</p></div>';return;}
+  if(!ob){document.getElementById('sim-h').innerHTML='';out.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-calc"/></svg></div><p>Saisis le brut annuel de l\'offre pour lancer la comparaison</p></div>';return;}
   const O=net(ob,g('sm-op'),g('sm-oa'),g('sm-oc'),g('sm-opas'),g('sm-opa'),g('sm-oxt'));
   const diff=O.tot-A.tot,pc=A.tot?diff/A.tot*100:0,ok=diff>=0;
   // brut annuel nécessaire pour égaler l'actuel
@@ -748,8 +779,28 @@ function renderSim(){
     <div class="kpi" style="--kc:#f0a04b"><div class="kl">Brut annuel pour égaler</div><div class="kv">${E(need)}</div><div class="ks">hors primes, à ${g('sm-oc')}% de cotisations${ob>=need?' · offre au-dessus de '+E(ob-need):' · il manque '+E(need-ob)}</div></div>
   </div>
   <div class="cc"><div class="cct">${IC('bars')} Net annuel après PAS</div><div class="ch"><canvas id="c-sim"></canvas></div></div>`;
+  renderSimH(net,g);
   const bo=bdef();
   mk('c-sim',{type:'bar',data:{labels:['Situation actuelle','Offre'],datasets:[{label:'Net après PAS',data:[A.na,O.na],backgroundColor:['rgba(200,169,110,.7)','rgba(94,201,148,.7)'],borderRadius:8},{label:'Avantages, participation et autres',data:[g('sm-aa')*12+A.ext,g('sm-oa')*12+O.ext],backgroundColor:['rgba(176,124,198,.7)','rgba(176,124,198,.7)'],borderRadius:8}]},options:{...bo,scales:{...bo.scales,x:{...bo.scales.x,stacked:true},y:{...bo.scales.y,stacked:true}}}});
+}
+
+function renderSimH(net,g){
+  const ny=parseInt(document.getElementById('sm-ny').value)||3,ga=g('sm-ga')/100,go=g('sm-go')/100,ob=g('sm-ob'),rv=g('sm-rv'),rm=Math.min(12,Math.max(0,document.getElementById('sm-rvm').value===''?6:g('sm-rvm')));
+  const B1=rv>0?rv:ob,rows=[];let cum=0,be=null;
+  for(let t=0;t<ny;t++){
+    const ca=g('sm-ab')*Math.pow(1+ga,t),cb=t===0?(rv>0?ob*rm/12+rv*(1-rm/12):ob):B1*Math.pow(1+go,t);
+    const a=net(ca,g('sm-ap'),g('sm-aa'),g('sm-ac'),g('sm-pas'),g('sm-apa'),g('sm-axt')).tot;
+    const o=net(cb,g('sm-op'),g('sm-oa'),g('sm-oc'),g('sm-opas'),g('sm-opa'),g('sm-oxt')).tot;
+    cum+=o-a;if(be===null&&cum>=0)be=t+1;rows.push({t:t+1,a,o,d:o-a,cum});
+  }
+  const cl=v=>v>=0?'var(--green)':'var(--red)',sg=v=>(v>=0?'+':'')+E(v);
+  document.getElementById('sim-h').innerHTML=`<div class="card" style="margin-top:20px">
+    <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Cumul sur ${ny} an${ny>1?'s':''} : <span style="color:${cl(cum)}">${sg(cum)}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${be?(rows[0].cum>=0?'L’offre est gagnante dès la première année.':'Point mort : l’offre rattrape l’actuel au cours de l’année '+be+'.'):'Sur cet horizon, l’offre ne rattrape pas la situation actuelle.'}${rv>0?' Révision à '+E(rv)+' après '+rm+' mois incluse.':''}</div>
+    <div class="tw"><table><thead><tr><th>Année</th><th>Net actuel</th><th>Net offre</th><th>Écart</th><th>Cumulé</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.t}</td><td>${E(r.a)}</td><td>${E(r.o)}</td><td style="color:${cl(r.d)}">${sg(r.d)}</td><td style="color:${cl(r.cum)}">${sg(r.cum)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="ch" style="margin-top:14px"><canvas id="c-simh"></canvas></div></div>`;
+  const bo=bdef();
+  mk('c-simh',{type:'bar',data:{labels:rows.map(r=>'Année '+r.t),datasets:[{type:'bar',label:'Écart annuel',data:rows.map(r=>Math.round(r.d)),backgroundColor:rows.map(r=>r.d>=0?'rgba(94,201,148,.7)':'rgba(224,92,92,.7)'),borderRadius:6},{type:'line',label:'Cumulé',data:rows.map(r=>Math.round(r.cum)),borderColor:'#c8a96e',backgroundColor:'transparent',tension:.3,pointRadius:4}]},options:bo});
 }
 
 // ══ COMPARATIF MULTI-ANNÉES ══
@@ -942,11 +993,12 @@ async function handleBFile(file){
 async function analyser(b64,mt){
   try{
     const prompt=`Tu es un expert en bulletins de salaire français. Analyse ce bulletin et extrais ces informations en JSON strict (sans markdown) :
-{"mois":"YYYY-MM","employeur":"nom","brut":0.00,"net":0.00,"imposable":0.00,"cotisations":0.00,"pas":0.00,"primes":0.00,"avantages":0.00,"transport":0.00}
+{"mois":"YYYY-MM","employeur":"nom","brut":0.00,"net":0.00,"imposable":0.00,"cotisations":0.00,"pas":0.00,"primes":0.00,"avantages":0.00,"transport":0.00,"tickets":0.00}
 - mois : format YYYY-MM
 - cotisations : total cotisations salariales
 - pas : Prélèvement À la Source (retenue à la source impôt sur le revenu)
 - transport : remboursement navigo/transport
+- tickets : part employeur des titres-restaurant (tickets resto), 0 si absent
 - Si absent : 0. Réponds UNIQUEMENT avec le JSON.`;
     const isPDF=mt==='application/pdf';
     const fc=isPDF?{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}:{type:'image',source:{type:'base64',media_type:mt,data:b64}};
@@ -965,6 +1017,7 @@ async function analyser(b64,mt){
       <div class="air"><span class="ail">Net imposable</span><span class="aiv">${E(aiD.imposable)}</span></div>
       ${aiD.primes?`<div class="air"><span class="ail">Primes</span><span class="aiv" style="color:var(--accent)">${E(aiD.primes)}</span></div>`:''}
       ${aiD.transport?`<div class="air"><span class="ail">Remb. transport</span><span class="aiv">${E(aiD.transport)}</span></div>`:''}
+      ${aiD.tickets?`<div class="air"><span class="ail">Tickets resto (employeur)</span><span class="aiv">${E(aiD.tickets)}</span></div>`:''}
     `;
   }catch(e){document.getElementById('aist').style.display='none';document.getElementById('aierr').style.display='block';document.getElementById('aierr').textContent=`${e.message}. Vérifiez votre clé API Anthropic et que le fichier est lisible.`;}
 }
@@ -982,14 +1035,15 @@ function applyAI(){
   if(aiD.primes)document.getElementById('s-pri').value=aiD.primes;
   if(aiD.avantages)document.getElementById('s-avn').value=aiD.avantages;
   if(aiD.transport)document.getElementById('s-tra').value=aiD.transport;
+  if(aiD.tickets)document.getElementById('s-tkt').value=aiD.tickets;
   mnual=true;closeMo();toast('Formulaire pré-rempli — vérifiez et enregistrez','ok');
 }
 
 // ══ AIRTABLE ══
 function atUrl(p=''){return `https://api.airtable.com/v0/${cfg.baseId}/${encodeURIComponent(cfg.tableName||'Salaires')}${p}`;}
 function atH(){return{'Authorization':`Bearer ${cfg.apiKey}`,'Content-Type':'application/json'};}
-function r2f(r){return{Mois:r.mois+'-01',Employeur:r.employeur,Brut:r.brut||0,Net:r.net||0,Cotisations:r.cotisations||0,NetImposable:r.imposable||0,PAS:r.pas||0,Primes:r.primes||0,Avantages:r.avantages||0,Transport:r.transport||0,Notes:r.notes||''};}
-function f2r(r){return{id:r.id,airtableId:r.id,syncStatus:'synced',mois:(r.fields.Mois||'').slice(0,7),employeur:r.fields.Employeur||'',brut:r.fields.Brut||0,net:r.fields.Net||0,cotisations:r.fields.Cotisations||0,imposable:r.fields.NetImposable||0,pas:r.fields.PAS||0,primes:r.fields.Primes||0,avantages:r.fields.Avantages||0,transport:r.fields.Transport||0,notes:r.fields.Notes||''};}
+function r2f(r){return{Mois:r.mois+'-01',Employeur:r.employeur,Brut:r.brut||0,Net:r.net||0,Cotisations:r.cotisations||0,NetImposable:r.imposable||0,PAS:r.pas||0,Primes:r.primes||0,Avantages:r.avantages||0,Transport:r.transport||0,TicketsResto:r.tickets||0,Notes:r.notes||''};}
+function f2r(r){return{id:r.id,airtableId:r.id,syncStatus:'synced',mois:(r.fields.Mois||'').slice(0,7),employeur:r.fields.Employeur||'',brut:r.fields.Brut||0,net:r.fields.Net||0,cotisations:r.fields.Cotisations||0,imposable:r.fields.NetImposable||0,pas:r.fields.PAS||0,primes:r.fields.Primes||0,avantages:r.fields.Avantages||0,transport:r.fields.Transport||0,tickets:r.fields.TicketsResto||0,notes:r.fields.Notes||''};}
 async function atAdd(rec){const r=await fetch(atUrl(),{method:'POST',headers:atH(),body:JSON.stringify({fields:r2f(rec)})});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${r.status}`);}return await r.json();}
 async function atUpd(aid,f){const r=await fetch(atUrl('/'+aid),{method:'PATCH',headers:atH(),body:JSON.stringify({fields:r2f({...f,mois:f.mois||''})})});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${r.status}`);}return await r.json();}
 async function atDel(aid){const r=await fetch(atUrl('/'+aid),{method:'DELETE',headers:atH()});if(!r.ok)throw new Error(`HTTP ${r.status}`);}
@@ -1026,7 +1080,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
 
 // ══ EXPORT CSV ══
 function exportCSV(){
-  const cols=[['mois','Mois'],['employeur','Employeur'],['brut','Brut'],['cotisations','Cotisations'],['pas','PAS'],['net','Net'],['imposable','Net imposable'],['primes','Primes'],['avantages','Avantages'],['transport','Transport'],['notes','Notes']];
+  const cols=[['mois','Mois'],['employeur','Employeur'],['brut','Brut'],['cotisations','Cotisations'],['pas','PAS'],['net','Net'],['imposable','Net imposable'],['primes','Primes'],['avantages','Avantages'],['transport','Transport'],['tickets','TicketsResto'],['notes','Notes']];
   const q=v=>{if(typeof v==='number')return String(v).replace('.',',');return '"'+String(v??'').replace(/"/g,'""')+'"';};
   const rows=[cols.map(c=>c[1]).join(';')].concat(srt().map(r=>cols.map(c=>q(r[c[0]])).join(';')));
   const blob=new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
@@ -1108,8 +1162,9 @@ function renderAnnuel(){
     <div class="kpi" style="--kc:var(--red)"><div class="kl">PAS annuel</div><div class="kv">${E(pas)}</div><div class="ks">Taux ${imp?(pas/imp*100).toFixed(1):'0.0'}%</div></div>
     <div class="kpi" style="--kc:var(--green)"><div class="kl">Net après PAS</div><div class="kv">${E(sum('net'))}</div></div>
     <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cotisations</div><div class="kv">${E(sum('cotisations'))}</div></div>
-    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Primes</div><div class="kv">${E(sum('primes'))}</div></div>`;
-  renderForecast(y);
+    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Primes</div><div class="kv">${E(sum('primes'))}</div></div>
+    ${sum('tickets')?`<div class="kpi" style="--kc:#5aa9e6"><div class="kl">Tickets resto (employeur)</div><div class="kv">${E(sum('tickets'))}</div></div>`:''}`;
+  renderForecast(y);renderIR();renderInfl();
   document.getElementById('an-decl').value=localStorage.getItem('sal_decl_'+y)||'';declRes();
   document.getElementById('an-tb').innerHTML=d.map(s=>`<tr><td>${FM(s.mois)}</td><td>${esc(s.employeur)}</td><td>${E(s.brut)}</td><td>${E(s.cotisations)}</td><td>${E(s.imposable)}</td><td>${E(s.pas)}</td><td>${E(s.net)}</td></tr>`).join('')+`<tr style="font-weight:600"><td colspan="2">Total ${y}</td><td>${E(sum('brut'))}</td><td>${E(sum('cotisations'))}</td><td>${E(imp)}</td><td>${E(pas)}</td><td>${E(sum('net'))}</td></tr>`;
   const ys=[...years].reverse();
@@ -1117,6 +1172,75 @@ function renderAnnuel(){
   document.getElementById('an-prog').innerHTML=st.map((r,i)=>{const p=i?st[i-1]:null,ch=p&&p.base?(r.base/p.base-1)*100:null;return `<tr><td>${r.y}</td><td>${r.n}</td><td>${E(r.base)}</td><td>${E(r.net)}</td><td>${ch===null?'—':`<span style="color:${ch>=0?'var(--green)':'var(--red)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`}</td></tr>`;}).join('');
   const bo=bdef();
   mk('c-prog',{type:'bar',data:{labels:st.map(r=>r.y),datasets:[{type:'bar',label:'Net moyen/mois',data:st.map(r=>Math.round(r.net)),backgroundColor:'rgba(94,201,148,.7)',borderRadius:6},{type:'line',label:'Brut de base moyen/mois',data:st.map(r=>Math.round(r.base)),borderColor:'#c8a96e',backgroundColor:'transparent',tension:.3,pointRadius:4}]},options:bo});
+}
+
+// ══ IMPÔT SUR LE REVENU (estimation) ══
+const IRB=[[11600,0],[29579,.11],[84577,.30],[181917,.41],[Infinity,.45]];// barème revenus 2025
+function irTax(q){let t=0,p=0;for(const[h,r]of IRB){if(q>p)t+=(Math.min(q,h)-p)*r;p=h;}return t;}
+function irCalc(imp,parts,fr,ot){
+  const a=fr>0?fr:Math.min(imp,Math.min(14555,Math.max(509,imp*.1)));
+  const R=Math.max(0,imp-a+ot),p0=parts>=2?2:1;
+  const t1=irTax(R/parts)*parts,t0=irTax(R/p0)*p0,lim=(parts-p0)*2*1807;
+  let t=Math.max(t1,t0-lim);const plaf=t0-lim>t1;
+  const dec=Math.min(t,Math.max(0,(p0===2?1483:897)-.4525*t));t-=dec;
+  const q=R/parts,tmi=(IRB.find(([h])=>q<=h)||IRB[4])[1];
+  return{R,abat:a,impot:t,decote:dec,tmi,plaf,taux:(imp+ot)?t/(imp+ot):0};
+}
+function projTot(y){
+  const all=srt(),d=all.filter(s=>s.mois.startsWith(y)),sum=(l,k)=>l.reduce((a,b)=>a+(b[k]||0),0);
+  let imp=sum(d,'imposable'),pas=sum(d,'pas'),est=false;
+  if(d.length&&y===String(new Date().getFullYear())){
+    const maxM=Math.max(...d.map(s=>+s.mois.slice(5,7))),n=12-maxM;
+    if(n>0){const l3=d.slice(-3);imp+=sum(l3,'imposable')/l3.length*n;pas+=sum(l3,'pas')/l3.length*n;est=true;}
+  }
+  return{imp,pas,est};
+}
+function irLoad(){try{return JSON.parse(localStorage.getItem('sal_ir')||'{}');}catch(e){return{};}}
+function irSave(){
+  localStorage.setItem('sal_ir',JSON.stringify({parts:document.getElementById('ir-parts').value,fr:document.getElementById('ir-fr').value,ot:document.getElementById('ir-ot').value}));
+  renderIR(true);
+}
+function renderIR(noload){
+  const out=document.getElementById('ir-out'),y=document.getElementById('an-year').value;
+  if(!out||!y)return;
+  if(!noload){const c=irLoad();document.getElementById('ir-parts').value=c.parts||'1';document.getElementById('ir-fr').value=c.fr||'';document.getElementById('ir-ot').value=c.ot||'';}
+  const parts=parseFloat(document.getElementById('ir-parts').value)||1,fr=parseFloat(document.getElementById('ir-fr').value)||0,ot=parseFloat(document.getElementById('ir-ot').value)||0;
+  const pt=projTot(y),decl=parseFloat(localStorage.getItem('sal_decl_'+y))||0;
+  const base=decl||pt.imp,r=irCalc(base,parts,fr,ot),solde=r.impot-pt.pas;
+  const src=decl?'déclaration pré-remplie':pt.est?'bulletins + estimation des mois restants':'bulletins';
+  out.innerHTML=`<div class="kgrid">
+    <div class="kpi" style="--kc:var(--red)"><div class="kl">Impôt estimé</div><div class="kv">${E(r.impot)}</div><div class="ks">Taux moyen ${(r.taux*100).toFixed(1)} % · tranche marginale ${Math.round(r.tmi*100)} %</div></div>
+    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">PAS ${pt.est&&!decl?'estimé ':''}versé</div><div class="kv">${E(pt.pas)}</div><div class="ks">Net imposable retenu : ${E(base)}</div></div>
+    <div class="kpi" style="--kc:${solde>0?'#f0a04b':'var(--green)'}"><div class="kl">${solde>0?'Complément à prévoir':'Remboursement probable'}</div><div class="kv">${E(Math.abs(solde))}</div><div class="ks">Impôt estimé − PAS</div></div>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin-top:10px">Base : ${src}. Revenu imposable après ${fr>0?'frais réels':'abattement de 10 %'} (${E(r.abat)}) : ${E(r.R)} pour ${parts} part(s).${r.decote>0?' Décote appliquée : '+E(r.decote)+'.':''}${r.plaf?' Plafonnement du quotient familial appliqué.':''} Estimation simplifiée avec le barème des revenus 2025 : sans réductions ni crédits d’impôt (dons, emploi à domicile, garde d’enfants…), hors contribution sur les hauts revenus. Seul le net imposable de la déclaration pré-remplie, si tu l’as saisi plus haut, est prioritaire sur les bulletins.</p>`;
+}
+
+// ══ POUVOIR D'ACHAT RÉEL ══
+const INFL0={2015:0,2016:.2,2017:1,2018:1.9,2019:1.1,2020:.5,2021:1.6,2022:5.2,2023:4.9,2024:2,2025:.9,2026:1.2};
+function inflGet(){try{return{...INFL0,...JSON.parse(localStorage.getItem('sal_infl')||'{}')};}catch(e){return{...INFL0};}}
+function inflChg(y,v){let o={};try{o=JSON.parse(localStorage.getItem('sal_infl')||'{}');}catch(e){}o[y]=parseFloat(v)||0;localStorage.setItem('sal_infl',JSON.stringify(o));inflOut();}
+function renderInfl(){
+  const ys=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort(),rt=inflGet();
+  document.getElementById('an-infl-in').innerHTML=ys.slice(1).map(y=>`<div style="width:90px"><label>${y}</label><input type="number" step="0.1" value="${rt[y]??0}" oninput="inflChg('${y}',this.value)"></div>`).join('');
+  inflOut();
+}
+function inflOut(){
+  const el=document.getElementById('an-infl'),rt=inflGet();
+  const ys=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort();
+  if(ys.length<2){el.innerHTML='<p style="font-size:13px;color:var(--muted)">Il faut au moins deux années de données.</p>';return;}
+  const lvl={};let L=1;for(let y=+ys[0];y<=+ys[ys.length-1];y++){if(y>+ys[0])L*=1+(rt[y]??0)/100;lvl[y]=L;}
+  const last=ys[ys.length-1],st=ys.map(y=>{const r=sal.filter(s=>s.mois.startsWith(y));const nm=r.reduce((a,b)=>a+b.net,0)/r.length;return{y,nm,real:nm*lvl[last]/lvl[y]};});
+  const f=st[0],l=st[st.length-1],nom=(l.nm/f.nm-1)*100,inf=(lvl[last]-1)*100;
+  const realCh=(l.nm/(f.nm*lvl[last]/lvl[ys[0]])-1)*100;
+  const cl=v=>v>=0?'var(--green)':'var(--red)',sg=v=>(v>=0?'+':'')+v.toFixed(1)+' %';
+  el.innerHTML=`<div class="kgrid">
+    <div class="kpi" style="--kc:var(--accent)"><div class="kl">Net moyen/mois ${f.y} → ${l.y}</div><div class="kv">${sg(nom)}</div><div class="ks">${E(f.nm)} → ${E(l.nm)}</div></div>
+    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Inflation cumulée</div><div class="kv">${sg(inf)}</div><div class="ks">de ${f.y} à ${l.y}</div></div>
+    <div class="kpi" style="--kc:${cl(realCh)}"><div class="kl">Pouvoir d’achat réel</div><div class="kv" style="color:${cl(realCh)}">${sg(realCh)}</div><div class="ks">${realCh>=0?'Tu gagnes plus que l’inflation':'Tu perds face à l’inflation'}</div></div>
+  </div>
+  <div class="tw" style="margin-top:12px"><table><thead><tr><th>Année</th><th>Net moyen/mois</th><th>En € de ${l.y}</th><th>Évolution réelle</th></tr></thead><tbody>${st.map((r,i)=>{const c=i?(r.real/st[i-1].real-1)*100:null;return`<tr><td>${r.y}</td><td>${E(r.nm)}</td><td>${E(r.real)}</td><td>${c===null?'—':`<span style="color:${cl(c)}">${sg(c)}</span>`}</td></tr>`;}).join('')}</tbody></table></div>
+  <p style="font-size:12px;color:var(--muted);margin-top:8px">Net après PAS moyen par bulletin, primes comprises, corrigé de l’inflation moyenne annuelle INSEE (ensemble des ménages). L’inflation de ${new Date().getFullYear()} est une estimation à ajuster.</p>`;
 }
 
 // ══ EXPORT PDF ══
@@ -1138,7 +1262,7 @@ async function exportPDF(){
     doc.setTextColor(0);
     const imp=sum('imposable'),pas=sum('pas');
     doc.autoTable({startY:30,theme:'grid',styles:{fontSize:10},headStyles:{fillColor:[200,169,110]},head:[['Synthèse','Montant']],body:[
-      ['Brut annuel',f(sum('brut'))],['Cotisations salariales',f(sum('cotisations'))],['Net imposable',f(imp)],['PAS ('+(imp?(pas/imp*100).toFixed(1):'0.0')+' %)',f(pas)],['Net après PAS',f(sum('net'))],['Primes',f(sum('primes'))]]});
+      ['Brut annuel',f(sum('brut'))],['Cotisations salariales',f(sum('cotisations'))],['Net imposable',f(imp)],['PAS ('+(imp?(pas/imp*100).toFixed(1):'0.0')+' %)',f(pas)],['Net après PAS',f(sum('net'))],['Primes',f(sum('primes'))]].concat(sum('tickets')?[['Tickets resto (employeur)',f(sum('tickets'))]]:[])});
     const decl=parseFloat(localStorage.getItem('sal_decl_'+y))||0;
     let yy=doc.lastAutoTable.finalY+6;
     if(decl){doc.setFontSize(10);doc.text('Net imposable déclaré : '+f(decl)+' · écart avec les bulletins : '+f(decl-imp),14,yy);yy+=6;}
@@ -1179,7 +1303,7 @@ function renderForecast(y){
 }
 
 // ══ SCÉNARIOS DE SIMULATION ══
-const SC_IDS=['sm-ob','sm-om','sm-op','sm-oa','sm-oc','sm-opas','sm-opa','sm-oxt'];
+const SC_IDS=['sm-go','sm-rv','sm-rvm','sm-ob','sm-om','sm-op','sm-oa','sm-oc','sm-opas','sm-opa','sm-oxt'];
 function scLoad(){try{return JSON.parse(localStorage.getItem('sal_sc')||'[]');}catch(e){return[];}}
 function scPut(l){try{localStorage.setItem('sal_sc',JSON.stringify(l));}catch(e){}}
 function scSave(){
@@ -1207,7 +1331,7 @@ let batch=[];
 function readB64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res({b64:e.target.result.split(',')[1],mt:file.type||'image/jpeg'});r.onerror=()=>rej(new Error('Lecture impossible'));r.readAsDataURL(file);});}
 async function callAI(b64,mt){
   const prompt=`Tu es un expert en bulletins de salaire français. Analyse ce bulletin et extrais ces informations en JSON strict (sans markdown) :
-{"mois":"YYYY-MM","employeur":"nom","brut":0.00,"net":0.00,"imposable":0.00,"cotisations":0.00,"pas":0.00,"primes":0.00,"avantages":0.00,"transport":0.00}
+{"mois":"YYYY-MM","employeur":"nom","brut":0.00,"net":0.00,"imposable":0.00,"cotisations":0.00,"pas":0.00,"primes":0.00,"avantages":0.00,"transport":0.00,"tickets":0.00}
 - mois : format YYYY-MM
 - brut : rémunération brute
 - cotisations : total cotisations salariales
@@ -1253,7 +1377,7 @@ async function applyBatch(){
   sel.forEach(({r},k)=>{
     const d=r.d;let en=emps.find(e=>normEmp(e)===normEmp(d.employeur));
     if(!en){en=d.employeur;if(en)emps.push(en);}
-    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+k,airtableId:null,syncStatus:'local',createdAt:new Date().toISOString(),mois:d.mois,employeur:en,brut:d.brut||0,net:d.net||0,imposable:d.imposable||0,cotisations:d.cotisations||0,pas:d.pas||0,primes:d.primes||0,avantages:d.avantages||0,transport:d.transport||0,notes:''};
+    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+k,airtableId:null,syncStatus:'local',createdAt:new Date().toISOString(),mois:d.mois,employeur:en,brut:d.brut||0,net:d.net||0,imposable:d.imposable||0,cotisations:d.cotisations||0,pas:d.pas||0,primes:d.primes||0,avantages:d.avantages||0,transport:d.transport||0,tickets:d.tickets||0,notes:''};
     sal.push(rec);recs.push(rec);
   });
   sv();closeMo();popEmpSel();toast(recs.length+' bulletin(s) enregistré(s)','ok');
