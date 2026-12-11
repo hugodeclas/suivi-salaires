@@ -480,7 +480,7 @@ tr:hover td{background:var(--row-hover);}
 const IC=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 // ══ STATE ══
 let sal=JSON.parse(localStorage.getItem('sal_s')||'[]');
-let emps=JSON.parse(localStorage.getItem('sal_e')||'["Nexpublica"]');
+let emps=JSON.parse(localStorage.getItem('sal_e')||'[]');
 let cfg=JSON.parse(localStorage.getItem('sal_c')||'{}');
 let charts={},tab='saisie',editId=null,mnual=false,aiD=null;
 let selYears=[]; // années sélectionnées pour le comparatif
@@ -490,6 +490,7 @@ const MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','D
 const CL=['#c8a96e','#5b8dee','#5ec994','#e06c8a','#b07cc6','#f0a04b','#4ecdc4','#ff6b6b'];
 
 emps=[...new Set(emps.map(e=>(e||'').trim()).filter(Boolean))];
+if(emps.includes('Nexpublica')&&!sal.some(x=>x.employeur==='Nexpublica'))emps=emps.filter(e=>e!=='Nexpublica');
 function sv(){localStorage.setItem('sal_s',JSON.stringify(sal));localStorage.setItem('sal_e',JSON.stringify(emps));localStorage.setItem('sal_c',JSON.stringify(cfg));}
 function E(n){return(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});}
 function FM(ym){if(!ym)return'';const[y,m]=ym.split('-');return(MN[parseInt(m)-1]||'')+' '+y;}
