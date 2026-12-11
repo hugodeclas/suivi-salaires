@@ -435,11 +435,12 @@ tr:hover td{background:var(--row-hover);}
 <!-- MODAL EMPLOYEUR -->
 <div class="mo" id="memp">
   <div class="md" style="width:420px">
-    <div class="mt"><svg class="i"><use href="#i-building"/></svg> Nouvel employeur</div>
-    <div class="fg"><label>Nom</label><input type="text" id="enom" placeholder="Ex: Nexpublica"/></div>
+    <div class="mt"><svg class="i"><use href="#i-building"/></svg> <span id="emp-t">Nouvel employeur</span></div>
+    <div class="fg"><label>Nom</label><input type="text" id="enom" list="emp-dl" placeholder="Ex: Nexpublica"/><datalist id="emp-dl"></datalist></div>
+    <div id="emp-hint" style="font-size:12px;color:var(--muted);margin:-6px 0 12px"></div>
     <div class="ma">
       <button class="btn bg" onclick="closeMo()">Annuler</button>
-      <button class="btn bp" onclick="saveEmp()">Ajouter</button>
+      <button class="btn bp" id="emp-ok" onclick="saveEmp()">Ajouter</button>
     </div>
   </div>
 </div>
@@ -488,6 +489,7 @@ let empSort='alpha'; // 'alpha' ou 'chrono'
 const MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
 const CL=['#c8a96e','#5b8dee','#5ec994','#e06c8a','#b07cc6','#f0a04b','#4ecdc4','#ff6b6b'];
 
+emps=[...new Set(emps.map(e=>(e||'').trim()).filter(Boolean))];
 function sv(){localStorage.setItem('sal_s',JSON.stringify(sal));localStorage.setItem('sal_e',JSON.stringify(emps));localStorage.setItem('sal_c',JSON.stringify(cfg));}
 function E(n){return(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});}
 function FM(ym){if(!ym)return'';const[y,m]=ym.split('-');return(MN[parseInt(m)-1]||'')+' '+y;}
@@ -918,9 +920,10 @@ function setEmpSort(mode){
 }
 function renderEmps(){
   const el=document.getElementById('emplist');
-  if(!emps.length){el.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-building"/></svg></div><p>Aucun employeur</p></div>';return;}
+  const names=[...emps];if(sal.some(x=>!(x.employeur||'').trim()))names.push('');
+  if(!names.length){el.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-building"/></svg></div><p>Aucun employeur</p></div>';return;}
   // Trier selon le mode
-  let empsSorted=[...emps];
+  let empsSorted=[...names];
   if(empSort==='alpha'){
     empsSorted.sort((a,b)=>a.localeCompare(b,'fr'));
   } else if(empSort==='zalpha'){
@@ -938,9 +941,10 @@ function renderEmps(){
       return da>db?-1:1;
     });
   }
+  EL=[];
   el.innerHTML=empsSorted.map((emp)=>{
-    const i=emps.indexOf(emp); // couleur basée sur l'index original
-    const data=sal.filter(s=>s.employeur===emp),s=srt(data);
+    const i=Math.max(0,names.indexOf(emp));
+    const data=sal.filter(s=>(s.employeur||'')===emp),s=srt(data);
     const tN=data.reduce((a,b)=>a+b.net,0),tB=data.reduce((a,b)=>a+b.brut,0),mN=data.length?tN/data.length:0,tP=data.reduce((a,b)=>a+(b.pas||0),0);
     const col=CL[i%CL.length];
     return `<div class="card" style="border-left:3px solid ${col};margin-bottom:16px">
@@ -948,11 +952,11 @@ function renderEmps(){
         <div>
           <div style="display:flex;align-items:center;gap:10px">
             <div style="width:10px;height:10px;border-radius:50%;background:${col};flex-shrink:0"></div>
-            <div style="font-family:'DM Serif Display',serif;font-size:18px">${emp}</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:18px">${emp?esc(emp):'<span style="color:var(--muted)">Sans employeur</span>'}</div>
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px;margin-left:20px">${s[0]?FM(s[0].mois):'—'}${s.length>1?' → '+FM(s[s.length-1].mois):''} · ${data.length} fiche(s)</div>
         </div>
-        <button class="btn bd" onclick="delEmp('${emp}')"><svg class="i"><use href="#i-trash"/></svg> Supprimer</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn bg" onclick="openEditEmp(${EL.push(emp)-1})"><svg class="i"><use href="#i-edit"/></svg> ${emp?'Modifier':'Attribuer'}</button>${emp?`<button class="btn bd" onclick="delEmp(${EL.length-1})"><svg class="i"><use href="#i-trash"/></svg> Supprimer</button>`:''}</div>
       </div>
       <div class="g5">
         <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Total net</div><div style="font-size:18px;font-weight:700;color:var(--green)">${E(tN)}</div></div>
@@ -964,9 +968,26 @@ function renderEmps(){
     </div>`;
   }).join('');
 }
-function openNewEmp(){document.getElementById('memp').classList.add('open');setTimeout(()=>document.getElementById('enom').focus(),100);}
-function saveEmp(){const n=document.getElementById('enom').value.trim();if(!n)return;if(!emps.includes(n)){emps.push(n);sv();}closeMo();toast('Employeur ajouté','ok');popEmpSel();if(tab==='employeurs')renderEmps();}
-function delEmp(nom){if(!confirm(`Supprimer "${nom}" ?`))return;emps=emps.filter(e=>e!==nom);sv();renderEmps();}
+let empEdit=null,EL=[];
+function empModal(title,ok,val,hint){document.getElementById('emp-t').textContent=title;document.getElementById('emp-ok').textContent=ok;document.getElementById('enom').value=val;document.getElementById('emp-hint').textContent=hint||'';document.getElementById('emp-dl').innerHTML=emps.map(e=>`<option value="${esc(e)}">`).join('');document.getElementById('memp').classList.add('open');setTimeout(()=>document.getElementById('enom').focus(),100);}
+function openNewEmp(){empEdit=null;empModal('Nouvel employeur','Ajouter','','');}
+function openEditEmp(i){const n=EL[i];empEdit=n;const c=sal.filter(x=>(x.employeur||'')===n).length;empModal(n?'Modifier l’employeur':'Attribuer un employeur','Enregistrer',n,`${c} fiche(s) seront mises à jour${cfg.apiKey?' et synchronisées avec Airtable':''}. Si le nom existe déjà, les deux employeurs sont fusionnés.`);}
+async function saveEmp(){
+  const n=document.getElementById('enom').value.trim();if(!n)return;
+  if(empEdit===null){if(!emps.includes(n)){emps.push(n);sv();}closeMo();toast('Employeur ajouté','ok');popEmpSel();if(tab==='employeurs')renderEmps();return;}
+  const old=empEdit;empEdit=null;
+  if(n===old){closeMo();return;}
+  const recs=sal.filter(x=>(x.employeur||'')===old);
+  recs.forEach(x=>{x.employeur=n;});
+  emps=emps.filter(e=>e!==old);if(!emps.includes(n))emps.push(n);
+  sv();closeMo();popEmpSel();if(tab==='employeurs')renderEmps();
+  if(cfg.apiKey&&cfg.baseId){
+    let bad=0;toast('Mise à jour Airtable...','info');
+    for(const x of recs){if(!x.airtableId)continue;try{await atUpd(x.airtableId,x);x.syncStatus='synced';}catch(e){x.syncStatus='error';bad++;}}
+    sv();toast(bad?bad+' fiche(s) non synchronisée(s)':'Employeur modifié et synchronisé',bad?'err':'ok');if(tab==='employeurs')renderEmps();
+  }else toast('Employeur modifié','ok');
+}
+function delEmp(i){const nom=EL[i];if(!confirm(`Supprimer "${nom}" de la liste ?`+(sal.some(x=>x.employeur===nom)?'\nSes fiches resteront enregistrées.':'')))return;emps=emps.filter(e=>e!==nom);sv();popEmpSel();renderEmps();}
 
 // ══ CONFIG ══
 function openCfg(){document.getElementById('ck').value=cfg.apiKey||'';document.getElementById('cb').value=cfg.baseId||'';document.getElementById('ct2').value=cfg.tableName||'Salaires';document.getElementById('cant').value=cfg.anthropicKey||'';document.getElementById('tres').style.display='none';document.getElementById('cpin').value='';document.getElementById('cgoal').value=localStorage.getItem('sal_goal')||'';const hp=!!localStorage.getItem('sal_pin');document.getElementById('pinst').innerHTML=hp?'Code actif. <a href="#" onclick="removePin();return false" style="color:var(--accent)">Désactiver</a>':'Aucun code défini.';document.getElementById('mcfg').classList.add('open');}
