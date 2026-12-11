@@ -474,6 +474,7 @@ tr:hover td{background:var(--row-hover);}
 
 <div id="toast"></div>
 
+<div id="xp" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center" onclick="if(event.target===this)this.style.display='none'"><div class="card" style="width:100%;max-width:560px;max-height:80vh;overflow:auto;margin:0;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))"><div class="cct" id="xp-t"></div><div id="xp-b" style="font-size:14px;line-height:1.6;color:var(--muted)"></div><button class="btn bg" type="button" style="margin-top:14px" onclick="document.getElementById('xp').style.display='none'">Fermer</button></div></div>
 <script>
 const IC=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 // ══ STATE ══
@@ -658,6 +659,7 @@ function renderDB(){
     <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Net moyen/mois</div><div class="kv">${E(mn)}</div><div class="ks">${lbl} · ${data.length} mois</div></div>
     <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cumul net</div><div class="kv">${E(ta)}</div><div class="ks">${lbl} · brut moyen ${E(mb)}</div></div>
     ${goalKpi(fy)}
+    ${fy&&!fm&&!fe?realKpi(fy):''}
     <div class="kpi" style="--kc:#f0a04b"><div class="kl">Taux cotisation moyen</div><div class="kv">${tm.toFixed(1)}%</div><div class="ks">${lbl}</div></div>
   `;
   const l12=data.slice(-12),al=data.map(s=>FM(s.mois)),bo=bdef();
@@ -1156,14 +1158,16 @@ function renderAnnuel(){
   if(!y){document.getElementById('an-kpi').innerHTML='<div class="empty"><p>Aucune donnée</p></div>';return;}
   const d=srt().filter(s=>s.mois?.startsWith(y)),sum=k=>d.reduce((a,b)=>a+(b[k]||0),0);
   const imp=sum('imposable'),pas=sum('pas');
-  document.getElementById('an-kpi').innerHTML=`
-    <div class="kpi" style="--kc:var(--accent)"><div class="kl">Brut annuel</div><div class="kv">${E(sum('brut'))}</div><div class="ks">${d.length} bulletin(s)</div></div>
-    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">Net imposable</div><div class="kv">${E(imp)}</div></div>
-    <div class="kpi" style="--kc:var(--red)"><div class="kl">PAS annuel</div><div class="kv">${E(pas)}</div><div class="ks">Taux ${imp?(pas/imp*100).toFixed(1):'0.0'}%</div></div>
-    <div class="kpi" style="--kc:var(--green)"><div class="kl">Net après PAS</div><div class="kv">${E(sum('net'))}</div></div>
-    <div class="kpi" style="--kc:#b07cc6"><div class="kl">Cotisations</div><div class="kv">${E(sum('cotisations'))}</div></div>
-    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Primes</div><div class="kv">${E(sum('primes'))}</div></div>
-    ${sum('tickets')?`<div class="kpi" style="--kc:#5aa9e6"><div class="kl">Tickets resto (employeur)</div><div class="kv">${E(sum('tickets'))}</div></div>`:''}`;
+  const rate=imp?(pas/imp*100).toFixed(1):'0.0',n=d.length;
+  document.getElementById('an-kpi').innerHTML=
+    kc('an-brut','var(--accent)','Brut annuel',E(sum('brut')),n+' bulletin(s)','Brut annuel '+y,'Somme du salaire brut des '+n+' bulletins de '+y+'.'+lst(d,'brut'))+
+    kc('an-imp','var(--accent2)','Net imposable',E(imp),'','Net imposable '+y,'Somme du net imposable de chaque bulletin : c\u2019est la base de calcul de l\u2019impôt sur le revenu.'+lst(d,'imposable'))+
+    kc('an-pas','var(--red)','PAS annuel',E(pas),'Taux '+rate+'%','PAS annuel '+y,'Somme du prélèvement à la source de chaque bulletin.<br>Taux = PAS ÷ net imposable = '+E(pas)+' ÷ '+E(imp)+' = <b>'+rate+' %</b>'+lst(d,'pas'))+
+    kc('an-net','var(--green)','Net après PAS',E(sum('net')),'','Net après PAS '+y,'Somme du net réellement versé sur le compte (après cotisations et prélèvement à la source).'+lst(d,'net'))+
+    kc('an-cot','#b07cc6','Cotisations',E(sum('cotisations')),'','Cotisations '+y,'Somme des cotisations salariales retenues sur chaque bulletin.'+lst(d,'cotisations'))+
+    kc('an-pri','#f0a04b','Primes',E(sum('primes')),'','Primes '+y,'Somme des primes et bonus indiqués sur les bulletins.'+lst(d.filter(s=>s.primes),'primes'))+
+    (sum('tickets')?kc('an-tkt','#5aa9e6','Tickets resto (employeur)',E(sum('tickets')),'','Tickets resto '+y,'Somme de la part employeur des titres-restaurant.'+lst(d.filter(s=>s.tickets),'tickets')):'')+
+    realKpi(y);
   renderForecast(y);renderIR();renderInfl();
   document.getElementById('an-decl').value=localStorage.getItem('sal_decl_'+y)||'';declRes();
   document.getElementById('an-tb').innerHTML=d.map(s=>`<tr><td>${FM(s.mois)}</td><td>${esc(s.employeur)}</td><td>${E(s.brut)}</td><td>${E(s.cotisations)}</td><td>${E(s.imposable)}</td><td>${E(s.pas)}</td><td>${E(s.net)}</td></tr>`).join('')+`<tr style="font-weight:600"><td colspan="2">Total ${y}</td><td>${E(sum('brut'))}</td><td>${E(sum('cotisations'))}</td><td>${E(imp)}</td><td>${E(pas)}</td><td>${E(sum('net'))}</td></tr>`;
@@ -1172,6 +1176,23 @@ function renderAnnuel(){
   document.getElementById('an-prog').innerHTML=st.map((r,i)=>{const p=i?st[i-1]:null,ch=p&&p.base?(r.base/p.base-1)*100:null;return `<tr><td>${r.y}</td><td>${r.n}</td><td>${E(r.base)}</td><td>${E(r.net)}</td><td>${ch===null?'—':`<span style="color:${ch>=0?'var(--green)':'var(--red)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`}</td></tr>`;}).join('');
   const bo=bdef();
   mk('c-prog',{type:'bar',data:{labels:st.map(r=>r.y),datasets:[{type:'bar',label:'Net moyen/mois',data:st.map(r=>Math.round(r.net)),backgroundColor:'rgba(94,201,148,.7)',borderRadius:6},{type:'line',label:'Brut de base moyen/mois',data:st.map(r=>Math.round(r.base)),borderColor:'#c8a96e',backgroundColor:'transparent',tension:.3,pointRadius:4}]},options:bo});
+}
+
+// ══ EXPLICATIONS (clic sur une carte) ══
+let XP={};
+function xp(k){const x=XP[k];if(!x)return;document.getElementById('xp-t').textContent=x.t;document.getElementById('xp-b').innerHTML=x.h;document.getElementById('xp').style.display='flex';}
+function kc(k,col,label,val,sub,t,h){XP[k]={t,h};return`<div class="kpi" style="--kc:${col};cursor:pointer" onclick="xp('${k}')"><div class="kl">${label} <span style="opacity:.5">ⓘ</span></div><div class="kv">${val}</div>${sub?`<div class="ks">${sub}</div>`:''}</div>`;}
+function lst(d,k){return'<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">'+d.map(s=>`<div style="display:flex;justify-content:space-between"><span>${FM(s.mois)}</span><span style="color:var(--text)">${E(s[k]||0)}</span></div>`).join('')+'</div>';}
+function realChg(y){
+  const ys=sal.filter(s=>s.mois.startsWith(y)),ps=sal.filter(s=>s.mois.startsWith(String(+y-1)));
+  if(!ys.length||!ps.length)return null;
+  const a=ys.reduce((x,b)=>x+b.net,0)/ys.length,b=ps.reduce((x,c)=>x+c.net,0)/ps.length,r=inflGet()[y]??0;
+  return{a,b,r,nom:(a/b-1)*100,real:((a/b)/(1+r/100)-1)*100};
+}
+function realKpi(y){
+  const c=realChg(y);if(!c)return'';
+  const sg=v=>(v>=0?'+':'')+v.toFixed(1)+' %',col=c.real>=0?'var(--green)':'var(--red)';
+  return kc('real'+y,col,'Pouvoir d’achat vs '+(+y-1),`<span style="color:${col}">${sg(c.real)}</span>`,`Net ${sg(c.nom)} · inflation ${c.r>=0?'+':''}${c.r} %`,'Pouvoir d’achat '+y,`Net moyen par mois en ${+y-1} : <b>${E(c.b)}</b><br>Net moyen par mois en ${y} : <b>${E(c.a)}</b><br>Évolution du net : ${sg(c.nom)}<br>Inflation INSEE ${y} retenue : ${c.r} %<br><br>Pouvoir d’achat = (1 + évolution du net) ÷ (1 + inflation) − 1 = <b>${sg(c.real)}</b>`);
 }
 
 // ══ IMPÔT SUR LE REVENU (estimation) ══
@@ -1208,12 +1229,12 @@ function renderIR(noload){
   const pt=projTot(y),decl=parseFloat(localStorage.getItem('sal_decl_'+y))||0;
   const base=decl||pt.imp,r=irCalc(base,parts,fr,ot),solde=r.impot-pt.pas;
   const src=decl?'déclaration pré-remplie':pt.est?'bulletins + estimation des mois restants':'bulletins';
-  out.innerHTML=`<div class="kgrid">
-    <div class="kpi" style="--kc:var(--red)"><div class="kl">Impôt estimé</div><div class="kv">${E(r.impot)}</div><div class="ks">Taux moyen ${(r.taux*100).toFixed(1)} % · tranche marginale ${Math.round(r.tmi*100)} %</div></div>
-    <div class="kpi" style="--kc:var(--accent2)"><div class="kl">PAS ${pt.est&&!decl?'estimé ':''}versé</div><div class="kv">${E(pt.pas)}</div><div class="ks">Net imposable retenu : ${E(base)}</div></div>
-    <div class="kpi" style="--kc:${solde>0?'#f0a04b':'var(--green)'}"><div class="kl">${solde>0?'Complément à prévoir':'Remboursement probable'}</div><div class="kv">${E(Math.abs(solde))}</div><div class="ks">Impôt estimé − PAS</div></div>
-  </div>
-  <p style="font-size:12px;color:var(--muted);margin-top:10px">Base : ${src}. Revenu imposable après ${fr>0?'frais réels':'abattement de 10 %'} (${E(r.abat)}) : ${E(r.R)} pour ${parts} part(s).${r.decote>0?' Décote appliquée : '+E(r.decote)+'.':''}${r.plaf?' Plafonnement du quotient familial appliqué.':''} Estimation simplifiée avec le barème des revenus 2025 : sans réductions ni crédits d’impôt (dons, emploi à domicile, garde d’enfants…), hors contribution sur les hauts revenus. Seul le net imposable de la déclaration pré-remplie, si tu l’as saisi plus haut, est prioritaire sur les bulletins.</p>`;
+  const q=r.R/parts;let det='',pv=0;for(const[h,rt]of IRB){if(q>pv){det+=`<div style="display:flex;justify-content:space-between"><span>${E(Math.min(q,h)-pv)} à ${Math.round(rt*100)} %</span><span style="color:var(--text)">${E((Math.min(q,h)-pv)*rt)}</span></div>`;}pv=h;}
+  const kI=kc('ir-i','var(--red)','Impôt estimé',E(r.impot),`Taux moyen ${(r.taux*100).toFixed(1)} % · tranche marginale ${Math.round(r.tmi*100)} %`,'Calcul de l\u2019impôt estimé',`1. Net imposable retenu : <b>${E(base)}</b>${ot?' + autres revenus '+E(ot):''}<br>2. ${fr>0?'Frais réels':'Abattement de 10 % (min 509 €, max 14 555 €)'} : − ${E(r.abat)}<br>3. Revenu imposable : <b>${E(r.R)}</b><br>4. Quotient familial : ${E(r.R)} ÷ ${parts} part(s) = <b>${E(q)}</b><br>5. Barème appliqué au quotient :${det}<br>6. Résultat × ${parts} part(s)${r.plaf?' (plafonnement du quotient familial appliqué)':''}${r.decote>0?'<br>7. Décote : − '+E(r.decote):''}<br><br>Impôt = <b>${E(r.impot)}</b> · taux moyen = impôt ÷ revenu ${(r.taux*100).toFixed(1)} %`);
+  const kP=kc('ir-p','var(--accent2)',`PAS ${pt.est&&!decl?'estimé ':''}versé`,E(pt.pas),'Net imposable retenu : '+E(base),'PAS versé','Somme du prélèvement à la source des bulletins de '+y+(pt.est?', plus une estimation pour les mois restants (moyenne des 3 derniers bulletins).':'.')+'<br><br>C\u2019est ce que tu as déjà avancé à l\u2019administration pendant l\u2019année.');
+  const kS=kc('ir-s',solde>0?'#f0a04b':'var(--green)',solde>0?'Complément à prévoir':'Remboursement probable',E(Math.abs(solde)),'Impôt estimé − PAS','Solde avec l\u2019administration',`Impôt estimé : <b>${E(r.impot)}</b><br>PAS versé : <b>${E(pt.pas)}</b><br><br>Impôt − PAS = <b>${E(solde)}</b><br>${solde>0?'Positif : tu devras un complément.':'Négatif : tu seras probablement remboursé.'}`);
+  out.innerHTML=`<div class="kgrid">${kI}${kP}${kS}</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Base : ${src}. Revenu imposable après ${fr>0?'frais réels':'abattement de 10 %'} (${E(r.abat)}) : ${E(r.R)} pour ${parts} part(s).${r.decote>0?' Décote appliquée : '+E(r.decote)+'.':''}${r.plaf?' Plafonnement du quotient familial appliqué.':''} Estimation simplifiée avec le barème des revenus 2025 : sans réductions ni crédits d’impôt (dons, emploi à domicile, garde d’enfants…), hors contribution sur les hauts revenus. Seul le net imposable de la déclaration pré-remplie, si tu l’as saisi plus haut, est prioritaire sur les bulletins.</p>`;
 }
 
 // ══ POUVOIR D'ACHAT RÉEL ══
@@ -1234,12 +1255,12 @@ function inflOut(){
   const f=st[0],l=st[st.length-1],nom=(l.nm/f.nm-1)*100,inf=(lvl[last]-1)*100;
   const realCh=(l.nm/(f.nm*lvl[last]/lvl[ys[0]])-1)*100;
   const cl=v=>v>=0?'var(--green)':'var(--red)',sg=v=>(v>=0?'+':'')+v.toFixed(1)+' %';
-  el.innerHTML=`<div class="kgrid">
-    <div class="kpi" style="--kc:var(--accent)"><div class="kl">Net moyen/mois ${f.y} → ${l.y}</div><div class="kv">${sg(nom)}</div><div class="ks">${E(f.nm)} → ${E(l.nm)}</div></div>
-    <div class="kpi" style="--kc:#f0a04b"><div class="kl">Inflation cumulée</div><div class="kv">${sg(inf)}</div><div class="ks">de ${f.y} à ${l.y}</div></div>
-    <div class="kpi" style="--kc:${cl(realCh)}"><div class="kl">Pouvoir d’achat réel</div><div class="kv" style="color:${cl(realCh)}">${sg(realCh)}</div><div class="ks">${realCh>=0?'Tu gagnes plus que l’inflation':'Tu perds face à l’inflation'}</div></div>
+  const ir=[];for(let y=+ys[0]+1;y<=+last;y++)ir.push(`${y} : ${(rt[y]??0)>=0?'+':''}${rt[y]??0} %`);
+  el.innerHTML=`<div class="kgrid">${kc('in-n','var(--accent)',`Net moyen/mois ${f.y} → ${l.y}`,sg(nom),`${E(f.nm)} → ${E(l.nm)}`,'Évolution du net',`Net moyen par mois en ${f.y} : <b>${E(f.nm)}</b><br>Net moyen par mois en ${l.y} : <b>${E(l.nm)}</b><br>Évolution = ${E(l.nm)} ÷ ${E(f.nm)} − 1 = <b>${sg(nom)}</b>`)}
+    ${kc('in-i','#f0a04b','Inflation cumulée',sg(inf),`de ${f.y} à ${l.y}`,'Inflation cumulée','Les inflations annuelles se multiplient :<br>'+ir.join('<br>')+`<br><br>Cumul = <b>${sg(inf)}</b>`)}
+    ${kc('in-r',cl(realCh),'Pouvoir d\u2019achat réel',`<span style="color:${cl(realCh)}">${sg(realCh)}</span>`,realCh>=0?'Tu gagnes plus que l\u2019inflation':'Tu perds face à l\u2019inflation','Pouvoir d\u2019achat réel',`Pouvoir d\u2019achat = (1 + évolution du net) ÷ (1 + inflation cumulée) − 1<br>= (1 ${nom>=0?'+':'−'} ${Math.abs(nom/100).toFixed(3)}) ÷ (1 + ${(inf/100).toFixed(3)}) − 1 = <b>${sg(realCh)}</b><br><br>Si le net progresse moins vite que les prix, tu peux acheter moins qu\u2019avant.`)}
   </div>
-  <div class="tw" style="margin-top:12px"><table><thead><tr><th>Année</th><th>Net moyen/mois</th><th>En € de ${l.y}</th><th>Évolution réelle</th></tr></thead><tbody>${st.map((r,i)=>{const c=i?(r.real/st[i-1].real-1)*100:null;return`<tr><td>${r.y}</td><td>${E(r.nm)}</td><td>${E(r.real)}</td><td>${c===null?'—':`<span style="color:${cl(c)}">${sg(c)}</span>`}</td></tr>`;}).join('')}</tbody></table></div>
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>Année</th><th>Net moyen/mois</th><th>En € de ${l.y}</th><th>Évolution réelle</th></tr></thead><tbody>${st.map((r,i)=>{const c=i?(r.real/st[i-1].real-1)*100:null;return`<tr><td>${r.y}</td><td>${E(r.nm)}</td><td>${E(r.real)}</td><td>${c===null?'—':`<span style="color:${cl(c)}">${sg(c)}</span>`}</td></tr>`;}).join('')}</tbody></table></div>
   <p style="font-size:12px;color:var(--muted);margin-top:8px">Net après PAS moyen par bulletin, primes comprises, corrigé de l’inflation moyenne annuelle INSEE (ensemble des ménages). L’inflation de ${new Date().getFullYear()} est une estimation à ajuster.</p>`;
 }
 
