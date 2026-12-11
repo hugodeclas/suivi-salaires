@@ -285,10 +285,10 @@ tr:hover td{background:var(--row-hover);}
     </div>
   </div>
   <div class="card">
-    <div class="cct"><svg class="i"><use href="#i-calc"/></svg> Estimation de l\u2019impôt sur le revenu</div>
+    <div class="cct"><svg class="i"><use href="#i-calc"/></svg> Estimation de l’impôt sur le revenu</div>
     <div class="g3 fg">
       <div><label>Nombre de parts</label><select id="ir-parts" onchange="irSave()"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option><option>3.5</option><option>4</option></select></div>
-      <div><label>Frais réels (€) — remplace l\u2019abattement de 10 %</label><input type="number" step="0.01" id="ir-fr" placeholder="0" oninput="irSave()"></div>
+      <div><label>Frais réels (€) — remplace l’abattement de 10 %</label><input type="number" step="0.01" id="ir-fr" placeholder="0" oninput="irSave()"></div>
       <div><label>Autres revenus imposables (€)</label><input type="number" step="0.01" id="ir-ot" placeholder="0" oninput="irSave()"></div>
     </div>
     <div id="ir-out"></div>
@@ -298,7 +298,7 @@ tr:hover td{background:var(--row-hover);}
     <tbody id="an-tb"></tbody></table></div></div>
   <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Progression de la rémunération par année</div><div class="ch"><canvas id="c-prog"></canvas></div></div>
   <div class="card">
-    <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Pouvoir d\u2019achat réel</div>
+    <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Pouvoir d’achat réel</div>
     <div id="an-infl"></div>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Inflation annuelle retenue (INSEE, modifiable)</summary><div id="an-infl-in" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"></div></details>
   </div>
@@ -344,7 +344,7 @@ tr:hover td{background:var(--row-hover);}
       <div><label>Horizon</label><select id="sm-ny" onchange="renderSim()"><option value="1">1 an</option><option value="2">2 ans</option><option value="3" selected>3 ans</option><option value="4">4 ans</option><option value="5">5 ans</option></select></div>
     </div>
     <div class="g2 fg">
-      <div><label>Brut annuel de l\u2019offre après révision (€) — optionnel</label><input type="number" id="sm-rv" placeholder="ex. 42000" oninput="renderSim()"></div>
+      <div><label>Brut annuel de l’offre après révision (€) — optionnel</label><input type="number" id="sm-rv" placeholder="ex. 42000" oninput="renderSim()"></div>
       <div><label>Révision après (mois)</label><input type="number" id="sm-rvm" value="6" oninput="renderSim()"></div>
     </div>
     <p style="font-size:12px;color:var(--muted)">Les frais de déplacement que tu perdrais se saisissent dans « Autres revenus nets annuels » de la situation actuelle (côté offre : 0).</p>
@@ -359,7 +359,7 @@ tr:hover td{background:var(--row-hover);}
     </div>
     <div id="sim-sc"></div>
   </div>
-  <p style="font-size:12px;color:var(--muted);margin-top:8px">Participation / intéressement : comptés pour 90,3 % (CSG/CRDS déduites), en supposant qu\u2019ils sont placés sur un plan d\u2019épargne (donc non imposés). Estimation simplifiée : net avant impôt = brut × (1 − taux de cotisations), net après impôt = net × (1 − taux PAS). Les taux de PAS (actuel et offre) sont modifiables séparément. Le brut annuel de l'offre est réparti sur le nombre de mois choisi (12, 13…). Les primes sont ajoutées au brut. Taux réels variables selon statut, mutuelle, tickets resto, etc.</p>
+  <p style="font-size:12px;color:var(--muted);margin-top:8px">Participation / intéressement : comptés pour 90,3 % (CSG/CRDS déduites), en supposant qu’ils sont placés sur un plan d’épargne (donc non imposés). Estimation simplifiée : net avant impôt = brut × (1 − taux de cotisations), net après impôt = net × (1 − taux PAS). Les taux de PAS (actuel et offre) sont modifiables séparément. Le brut annuel de l'offre est réparti sur le nombre de mois choisi (12, 13…). Les primes sont ajoutées au brut. Taux réels variables selon statut, mutuelle, tickets resto, etc.</p>
 </div>
 
 <!-- ═══ COMPARATIF ═══ -->
