@@ -370,9 +370,9 @@ tr:hover td{background:var(--row-hover);}
     <div id="kcmp" class="kgrid"></div>
     <div class="ch" style="margin-top:16px"><canvas id="c-cmp"></canvas></div>
     <div id="cc-sum" style="font-size:13px;color:var(--muted);margin-top:12px"></div>
-    <details class="dtl"><summary>Cumul annuel net et PAS annuel</summary>
+    <details class="dtl"><summary id="cmp-sum-c">Cumul annuel et PAS annuel</summary>
       <div class="g2" style="margin-top:12px">
-        <div><div class="cct" style="font-size:14px"><svg class="i"><use href="#i-layers"/></svg> Cumul annuel net</div><div class="ch"><canvas id="c-cmp-c"></canvas></div></div>
+        <div><div class="cct" style="font-size:14px"><svg class="i"><use href="#i-layers"/></svg> <span id="cmp-ttl-c">Cumul annuel</span></div><div class="ch"><canvas id="c-cmp-c"></canvas></div></div>
         <div><div class="cct" style="font-size:14px"><svg class="i"><use href="#i-receipt"/></svg> PAS annuel</div><div class="ch"><canvas id="c-cmp-pas"></canvas></div></div>
       </div></details>
     <details class="dtl"><summary>Tableau mois par mois</summary>
@@ -1002,7 +1002,8 @@ function renderCmp(){
 
   const fi=y=>srt().filter(s=>s.mois?.startsWith(y)&&(!emp||s.employeur===emp));
   const datasets=years.map(y=>({y,data:fi(y)}));
-  const sN=a=>a.reduce((x,b)=>x+b.net,0);
+  const mt=document.getElementById('cc-metric').value,MLb={net:'Net',brut:'Brut',imposable:'Net imposable',pas:'PAS',primes:'Primes',cotisations:'Cotisations'}[mt];
+  const sN=a=>a.reduce((x,b)=>x+(b[mt]||0),0);
   const mN=a=>a.length?sN(a)/a.length:0;
   const sPAS=a=>a.reduce((x,b)=>x+(b.pas||0),0);
 
@@ -1018,7 +1019,7 @@ function renderCmp(){
     const diff=(!isRef&&refData!==null)?sN(data)-sN(refData):null;
     const pct=diff!==null&&sN(refData)>0?((diff/sN(refData))*100).toFixed(1):null;
     return `<div class="kpi" style="--kc:${col}${isRef?';border:1px solid '+col:''}">
-      <div class="kl" style="color:${col}">${y}${isRef?' référence':''}</div>
+      <div class="kl" style="color:${col}">${y} · ${MLb}${isRef?' · référence':''}</div>
       <div class="kv">${E(sN(data))}</div>
       <div class="ks">${data.length} mois · moy. ${E(mN(data))}</div>
       ${diff!==null&&pct!==null?`<div class="kd ${diff>=0?'up':'down'}">${diff>=0?'+':''}${E(diff)} vs ${refY} (${diff>=0?'▲':'▼'}${Math.abs(pct)}%)</div>`:''}
@@ -1027,22 +1028,23 @@ function renderCmp(){
 
   const bo=bdef();
   const nbm=data=>MN.map((_,i)=>{const m=String(i+1).padStart(2,'0'),f=data.find(s=>s.mois?.endsWith('-'+m));return f?f.net:null;});
-  const cum=data=>{let c=0;return MN.map((_,i)=>{const m=String(i+1).padStart(2,'0'),f=data.find(s=>s.mois?.endsWith('-'+m));if(f)c+=f.net;return c>0?c:null;});};
+  const cum=data=>{let c=0;return MN.map((_,i)=>{const m=String(i+1).padStart(2,'0'),f=data.find(s=>s.mois?.endsWith('-'+m));if(f)c+=(f[mt]||0);return c>0?c:null;});};
   const pas=data=>MN.map((_,i)=>{const m=String(i+1).padStart(2,'0'),f=data.find(s=>s.mois?.endsWith('-'+m));return f?f.pas||0:null;});
 
+  document.getElementById('cmp-ttl-c').textContent='Cumul annuel — '+MLb.toLowerCase();document.getElementById('cmp-sum-c').textContent='Cumul annuel ('+MLb.toLowerCase()+') et PAS annuel';
   // Cumul
-  mk('c-cmp-c',{type:'line',data:{labels:MN,datasets:datasets.map(({y,data},i)=>({label:`Cumul ${y}`,data:cum(data),borderColor:CL[annees.indexOf(y)%CL.length],tension:.3,fill:false,spanGaps:true,pointRadius:3}))},options:bo});
+  mk('c-cmp-c',{type:'line',data:{labels:MN,datasets:datasets.map(({y,data},i)=>({label:`Cumul ${MLb} ${y}`,data:cum(data),borderColor:CL[annees.indexOf(y)%CL.length],tension:.3,fill:false,spanGaps:true,pointRadius:3}))},options:bo});
 
   // PAS
   mk('c-cmp-pas',{type:'bar',data:{labels:MN,datasets:datasets.map(({y,data},i)=>({label:`PAS ${y}`,data:pas(data),backgroundColor:CL[annees.indexOf(y)%CL.length]+'99',borderRadius:4}))},options:bo});
 
   // Tableau mois par mois
   const thead=document.getElementById('cmp-thead');
-  thead.innerHTML='<th>Mois</th>'+datasets.map(({y},i)=>`<th style="color:${CL[annees.indexOf(y)%CL.length]}">Net ${y}</th>`).join('')+'<th>Meilleure année</th>';
+  thead.innerHTML='<th>Mois</th>'+datasets.map(({y},i)=>`<th style="color:${CL[annees.indexOf(y)%CL.length]}">${MLb} ${y}</th>`).join('')+'<th>Meilleure année</th>';
 
   document.getElementById('tbcmp').innerHTML=MN.map((m,i)=>{
     const ix=String(i+1).padStart(2,'0');
-    const vals=datasets.map(({data})=>{const f=data.find(s=>s.mois?.endsWith('-'+ix));return f?f.net:null;});
+    const vals=datasets.map(({data})=>{const f=data.find(s=>s.mois?.endsWith('-'+ix));return f?(f[mt]||0):null;});
     if(vals.every(v=>v===null))return '';
     const maxV=Math.max(...vals.filter(v=>v!==null));
     const bestIdx=vals.indexOf(maxV);
