@@ -94,6 +94,8 @@ tr:hover td{background:var(--row-hover);}
 .cct{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:20px;color:var(--text);}
 .ch{position:relative;height:280px;}
 .cht{position:relative;height:360px;}
+.cbctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.cbctl select{padding:10px 12px;font-size:13px}
 
 .mo{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
 .mo.open{display:flex;}
@@ -274,7 +276,16 @@ tr:hover td{background:var(--row-hover);}
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Évolution nette — 12 derniers mois</div><div class="ch"><canvas id="c-evo"></canvas></div></div>
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-pie"/></svg> Répartition dernier mois</div><div class="ch"><canvas id="c-rep"></canvas></div></div>
   </div>
-  <div class="cc"><div class="cct"><svg class="i"><use href="#i-bars"/></svg> Net mensuel — toutes années</div><div id="bar-legend" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div class="cht"><canvas id="c-bar"></canvas></div></div>
+  <div class="cc"><div class="cct"><svg class="i"><use href="#i-bars"/></svg> <span id="cb-title">Net mensuel</span></div>
+    <div class="cbctl">
+      <select id="cb-metric" onchange="renderBarAgain()"><option value="net">Net</option><option value="brut">Brut</option><option value="imposable">Net imposable</option><option value="pas">PAS</option><option value="cotisations">Cotisations</option><option value="primes">Primes</option></select>
+      <select id="cb-gran" onchange="renderBarAgain()"><option value="mois">Par mois</option><option value="trim">Par trimestre</option><option value="annee">Par année</option></select>
+      <select id="cb-agg" onchange="renderBarAgain()"><option value="moy">Moyenne par mois</option><option value="tot">Total</option></select>
+      <select id="cb-range" onchange="renderBarAgain()"><option value="all">Toute la période</option><option value="6">6 derniers mois</option><option value="12">12 derniers mois</option><option value="24">24 derniers mois</option><option value="36">36 derniers mois</option></select>
+      <select id="cb-type" onchange="renderBarAgain()"><option value="bar">Barres</option><option value="line">Courbe</option></select>
+      <select id="cb-trend" onchange="renderBarAgain()"><option value="1">Avec tendance</option><option value="0">Sans tendance</option></select>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin:-4px 0 12px">Les filtres du haut (année, mois, employeur) s\u2019appliquent aussi à ce graphique.</div><div id="bar-legend" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div class="cht"><canvas id="c-bar"></canvas></div></div>
   <div class="g2">
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-layers"/></svg> Net vs Brut — 12 mois</div><div class="ch"><canvas id="c-nb"></canvas></div></div>
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-receipt"/></svg> PAS mensuel</div><div class="ch"><canvas id="c-pas"></canvas></div></div>
@@ -635,6 +646,32 @@ function bdef(){
 }
 function mk(id,c){if(charts[id])charts[id].destroy();const ctx=document.getElementById(id)?.getContext('2d');if(ctx)charts[id]=new Chart(ctx,c);}
 
+let BARD=null;
+function renderBarAgain(){renderBar();}
+function renderBar(){
+  if(!BARD)return;
+  const{data,lbl}=BARD,g=id=>document.getElementById(id).value;
+  const metric=g('cb-metric'),gran=g('cb-gran'),agg=g('cb-agg'),range=g('cb-range'),type=g('cb-type'),trendOn=g('cb-trend')==='1';
+  document.getElementById('cb-agg').disabled=gran==='mois';
+  const ML={net:'Net',brut:'Brut',imposable:'Net imposable',pas:'PAS',cotisations:'Cotisations',primes:'Primes'}[metric];
+  const d=range==='all'?data:data.slice(-parseInt(range));
+  const keyOf=x=>gran==='mois'?x.mois:gran==='annee'?x.mois.slice(0,4):x.mois.slice(0,4)+'-T'+Math.ceil(+x.mois.slice(5,7)/3);
+  const groups=[];const idx={};
+  d.forEach(x=>{const k=keyOf(x);if(!(k in idx)){idx[k]=groups.length;groups.push({k,l:[]});}groups[idx[k]].l.push(x);});
+  const labelOf=k=>gran==='mois'?FM(k):gran==='annee'?k:'T'+k.slice(-1)+' '+k.slice(0,4);
+  const val=gr=>{const t=gr.l.reduce((a,b)=>a+(b[metric]||0),0);return gran==='mois'||agg==='tot'?t:t/gr.l.length;};
+  const vals=groups.map(val),labels=groups.map(gr=>labelOf(gr.k));
+  const w=gran==='mois'?6:gran==='trim'?2:0;
+  const trend=vals.map((_,i)=>{const win=vals.slice(Math.max(0,i-w),Math.min(vals.length,i+w));return win.reduce((a,b)=>a+b,0)/win.length;});
+  const gl={mois:'mensuel',trim:'trimestriel',annee:'annuel'}[gran],aggl=gran!=='mois'?(agg==='tot'?' (total)':' (moyenne par mois)'):'';
+  document.getElementById('cb-title').textContent=`${ML} ${gl}${aggl} — ${lbl}`;
+  const used=new Set(d.map(x=>x.employeur));
+  document.getElementById('bar-legend').innerHTML=emps.filter(e=>used.has(e)).map(e=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:50%;background:${CL[emps.indexOf(e)%CL.length]};flex-shrink:0;display:inline-block"></span>${esc(e)}</div>`).join('');
+  const bo=bdef(),col=gr=>CL[Math.max(0,emps.indexOf(gr.l[gr.l.length-1].employeur))%CL.length];
+  const ds=[type==='bar'?{type:'bar',label:ML,data:vals,backgroundColor:groups.map(gr=>col(gr)+'cc'),borderRadius:6,borderSkipped:false,order:2}:{type:'line',label:ML,data:vals,borderColor:'#5ec994',backgroundColor:'rgba(94,201,148,.12)',fill:true,tension:.35,pointRadius:4,borderWidth:2.5,order:2}];
+  if(trendOn&&w>0&&vals.length>2)ds.push({type:'line',label:'Tendance',data:trend,borderColor:dark()?'#ffffffcc':'#444444cc',backgroundColor:'transparent',borderWidth:3,pointRadius:0,tension:.45,order:1});
+  mk('c-bar',{type:'bar',data:{labels,datasets:ds},options:{...bo,plugins:{...bo.plugins,legend:{display:ds.length>1,labels:{color:dark()?'#7b8198':'#9499b3',font:{family:'DM Sans',size:12},filter:i=>i.datasetIndex===1,boxWidth:20}},tooltip:{callbacks:{label:c=>{if(c.datasetIndex===0){const gr=groups[c.dataIndex],em=[...new Set(gr.l.map(x=>x.employeur))].join(', ');return[`${ML} : ${E(c.raw)}`,`Employeur : ${em}`].concat(gr.l.length>1?[`${gr.l.length} bulletins`]:[]);}return`Tendance : ${E(Math.round(c.raw))}`;}}}}}});
+}
 function popDB(){
   const ys=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort().reverse();
   const es=[...new Set(sal.map(s=>s.employeur).filter(Boolean))];
@@ -683,72 +720,7 @@ function renderDB(){
   mk('c-rep',{type:'doughnut',data:{labels:['Net (hors primes)','PAS','Primes','Cotisations'],datasets:[{data:[Math.max(0,lx.net-lx.primes),lx.pas||0,lx.primes,lx.cotisations],backgroundColor:['#5ec994','#e06c8a','#c8a96e','#b07cc6'],borderColor:dark()?'#1c2030':'#fff',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:dark()?'#7b8198':'#9499b3',font:{family:'DM Sans',size:12},padding:14}}}}});
   // Graphique net mensuel toutes années : barres colorées par employeur + ligne tendance + légende
   const empColors=emps.map((e,i)=>CL[i%CL.length]);
-  // Légende employeurs
-  const legendHTML=emps.filter(e=>sal.some(s=>s.employeur===e)).map((e,i)=>{
-    const col=CL[emps.indexOf(e)%CL.length];
-    return `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:50%;background:${col};flex-shrink:0;display:inline-block"></span>${e}</div>`;
-  }).join('');
-  document.getElementById('bar-legend').innerHTML=legendHTML;
-  // Ligne de tendance : moyenne glissante sur ~12 mois (lisse primes et mois atypiques, garde les grandes étapes)
-  const trendData=data.map((s,i)=>{
-    const win=data.slice(Math.max(0,i-6),Math.min(data.length,i+6));
-    return win.reduce((a,b)=>a+b.net,0)/win.length;
-  });
-  mk('c-bar',{
-    type:'bar',
-    data:{
-      labels:al,
-      datasets:[
-        {
-          type:'bar',
-          label:'Net mensuel',
-          data:data.map(s=>s.net),
-          backgroundColor:data.map(s=>CL[Math.max(0,emps.indexOf(s.employeur))%CL.length]+'cc'),
-          borderRadius:6,
-          borderSkipped:false,
-          order:2
-        },
-        {
-          type:'line',
-          label:'Tendance',
-          data:trendData,
-          borderColor:dark()?'#ffffffcc':'#444444cc',
-          backgroundColor:'transparent',
-          borderDash:[],
-          borderWidth:3,
-          pointRadius:0,
-          tension:.45,
-          order:1
-        }
-      ]
-    },
-    options:{
-      ...bo,
-      plugins:{
-        ...bo.plugins,
-        legend:{
-          display:true,
-          labels:{
-            color:dark()?'#7b8198':'#9499b3',
-            font:{family:'DM Sans',size:12},
-            filter:(item)=>item.datasetIndex===1, // montrer seulement "Tendance"
-            boxWidth:20
-          }
-        },
-        tooltip:{
-          callbacks:{
-            label:(ctx)=>{
-              if(ctx.datasetIndex===0){
-                const s=data[ctx.dataIndex];
-                return [`Net : ${E(ctx.raw)}`,`Employeur : ${s.employeur}`];
-              }
-              return `Tendance : ${E(Math.round(ctx.raw))}`;
-            }
-          }
-        }
-      }
-    }
-  });
+  BARD={data,lbl};renderBar();
   mk('c-nb',{type:'bar',data:{labels:l12.map(s=>FM(s.mois)),datasets:[{label:'Brut',data:l12.map(s=>s.brut),backgroundColor:'rgba(200,169,110,.6)',borderRadius:4},{label:'Net',data:l12.map(s=>s.net),backgroundColor:'rgba(94,201,148,.7)',borderRadius:4}]},options:bo});
   mk('c-pas',{type:'bar',data:{labels:al,datasets:[{label:'PAS',data:data.map(s=>s.pas||0),backgroundColor:'rgba(224,108,138,.7)',borderRadius:6}]},options:{...bo,plugins:{...bo.plugins,legend:{display:false}}}});
 }
