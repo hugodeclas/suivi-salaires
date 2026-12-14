@@ -23,7 +23,8 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .25s,color .25s;}
 
-html,body{overflow-x:hidden;max-width:100%;}
+html{overflow-x:hidden;max-width:100%;}
+body{overflow-x:clip;max-width:100%;}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:calc(34px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px var(--shadow);}
 .logo{font-family:'DM Serif Display',serif;font-size:26px;line-height:1.1;color:var(--accent);}
 .logo span{color:var(--muted);font-size:11px;display:block;font-family:'DM Sans',sans-serif;font-weight:300;}
@@ -94,6 +95,11 @@ tr:hover td{background:var(--row-hover);}
 .cct{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:20px;color:var(--text);}
 .ch{position:relative;height:280px;}
 .cht{position:relative;height:360px;}
+.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:0}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:'';margin-left:auto;flex-shrink:0;border:solid var(--muted);border-width:0 2px 2px 0;padding:3px;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.sec[open]>summary::after{transform:rotate(-135deg)}
+.sec[open]>summary{margin-bottom:12px}
 .dtl{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .dtl summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text);padding:6px 0}
 .dbf{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-bottom:16px}
@@ -162,6 +168,21 @@ tr:hover td{background:var(--row-hover);}
 .emphead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
 .empact{display:flex;gap:8px}
 .empact .btn{min-width:130px;min-height:44px;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:0 14px;box-sizing:border-box}
+.simst{display:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:30;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:14px;padding:10px 14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px}
+.simst b{font-size:15px}
+.smt{display:grid;grid-template-columns:minmax(200px,1.5fr) 1fr 1fr;gap:10px 14px;align-items:center}
+.smh{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.smh span{text-transform:none;font-weight:400;letter-spacing:0}
+.sml{font-size:13px;color:var(--text)}
+.smc::before{display:none}
+.smn{min-height:1px}
+@media(max-width:700px){
+  .smt{grid-template-columns:1fr 1fr}
+  .smh:first-child{display:none}
+  .sml{grid-column:1/-1;margin-top:8px;font-size:13px;color:var(--muted)}
+  .smc::before{content:attr(data-c);display:block;font-size:10px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+  .smh{display:none}
+}
 .bbar{display:none}
 .hc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .hc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -375,63 +396,53 @@ tr:hover td{background:var(--row-hover);}
   </div>
   <div id="an-kpi" class="kgrid"></div>
   <div id="an-fc"></div>
-  <div class="card">
-    <div class="cct">Vérification de la déclaration de revenus</div>
+  <details class="card sec">
+    <summary class="cct">Vérification de la déclaration de revenus</summary>
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
       <div style="flex:1;min-width:200px"><label>Net imposable pré-rempli dans ma déclaration (€)</label><input type="number" step="0.01" id="an-decl" oninput="saveDecl()"></div>
       <div id="an-decl-res" style="flex:2;min-width:220px;font-size:13px;color:var(--muted)"></div>
     </div>
-  </div>
-  <div class="card">
-    <div class="cct"><svg class="i"><use href="#i-calc"/></svg> Estimation de l’impôt sur le revenu</div>
+  </details>
+  <details class="card sec" open>
+    <summary class="cct"><svg class="i"><use href="#i-calc"/></svg> Estimation de l’impôt sur le revenu</summary>
     <div class="g3 fg">
       <div><label>Nombre de parts</label><select id="ir-parts" onchange="irSave()"><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option><option>3.5</option><option>4</option></select></div>
       <div><label>Frais réels (€) — remplace l’abattement de 10 %</label><input type="number" step="0.01" id="ir-fr" placeholder="0" oninput="irSave()"></div>
       <div><label>Autres revenus imposables (€)</label><input type="number" step="0.01" id="ir-ot" placeholder="0" oninput="irSave()"></div>
     </div>
     <div id="ir-out"></div>
-  </div>
-  <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
+  </details>
+  <details class="card sec"><summary class="cct"><svg class="i"><use href="#i-list"/></svg> Détail mois par mois</summary><div class="tw"><table>
     <thead><tr><th>Mois</th><th>Employeur</th><th>Brut</th><th>Cotisations</th><th>Net imposable</th><th>PAS</th><th>Net</th></tr></thead>
-    <tbody id="an-tb"></tbody></table></div></div>
-  <div class="cc"><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Progression de la rémunération par année</div><div class="ch"><canvas id="c-prog"></canvas></div></div>
-  <div class="card">
-    <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Pouvoir d’achat réel</div>
+    <tbody id="an-tb"></tbody></table></div></details>
+  <details class="card sec">
+    <summary class="cct"><svg class="i"><use href="#i-trend"/></svg> Pouvoir d’achat réel</summary>
     <div id="an-infl"></div>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Inflation annuelle retenue (INSEE, modifiable)</summary><div id="an-infl-in" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"></div></details>
-  </div>
-  <div class="card" style="padding:0;overflow:hidden"><div class="tw"><table>
+  </details>
+  <details class="card sec"><summary class="cct"><svg class="i"><use href="#i-trend"/></svg> Progression par année</summary>
+    <div><div class="cct"><svg class="i"><use href="#i-trend"/></svg> Progression de la rémunération par année</div><div class="ch"><canvas id="c-prog"></canvas></div></div>
+    <div style="margin-top:12px"><div class="tw"><table>
     <thead><tr><th>Année</th><th>Bulletins</th><th>Brut moyen/mois hors primes</th><th>Net moyen/mois</th><th>Évolution du brut de base</th></tr></thead>
     <tbody id="an-prog"></tbody></table></div></div>
+  </details>
 </div>
 
 <!-- ═══ SIMULATION ═══ -->
 <div id="tab-simulation" style="display:none">
-  <div class="g2" style="margin-bottom:20px">
-    <div class="card" style="margin-bottom:0">
-      <div class="cct"><svg class="i"><use href="#i-target"/></svg> Situation actuelle <span style="font-weight:400;color:var(--muted);font-size:12px">(pré-remplie : 12 derniers mois)</span></div>
-      <div style="display:grid;gap:12px">
-        <div><label>Brut annuel hors primes (€)</label><input type="number" id="sm-ab" oninput="renderSim()"></div>
-        <div><label>Primes annuelles brutes (€)</label><input type="number" id="sm-ap" oninput="renderSim()"></div>
-        <div><label>Avantages nets / mois (€) — télétravail, transport…</label><input type="number" id="sm-aa" oninput="renderSim()"></div>
-        <div><label>Taux de cotisations salariales (%)</label><input type="number" step="0.1" id="sm-ac" oninput="renderSim()"></div>
-        <div><label>Participation / intéressement annuel brut (€)</label><input type="number" id="sm-apa" value="0" oninput="renderSim()"></div>
-        <div><label>Autres revenus nets annuels (€) — marge sur frais, indemnités</label><input type="number" id="sm-axt" value="0" oninput="renderSim()"></div>
-        <div><label>Taux PAS (%)</label><input type="number" step="0.1" id="sm-pas" oninput="renderSim()"></div>
-      </div>
-    </div>
-    <div class="card" style="margin-bottom:0">
-      <div class="cct"><svg class="i"><use href="#i-briefcase"/></svg> Offre concurrente</div>
-      <div style="display:grid;gap:12px">
-        <div><label>Brut annuel hors primes (€)</label><input type="number" id="sm-ob" placeholder="ex. 45000" oninput="renderSim()"></div>
-        <div><label>Nombre de mois de salaire</label><select id="sm-om" onchange="renderSim()"><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
-        <div><label>Primes annuelles brutes (€)</label><input type="number" id="sm-op" value="0" oninput="renderSim()"></div>
-        <div><label>Avantages nets / mois (€)</label><input type="number" id="sm-oa" value="0" oninput="renderSim()"></div>
-        <div><label>Taux de cotisations salariales (%)</label><input type="number" step="0.1" id="sm-oc" oninput="renderSim()"></div>
-        <div><label>Participation / intéressement annuel brut (€)</label><input type="number" id="sm-opa" value="0" oninput="renderSim()"></div>
-        <div><label>Autres revenus nets annuels (€)</label><input type="number" id="sm-oxt" value="0" oninput="renderSim()"></div>
-        <div><label>Taux PAS (%)</label><input type="number" step="0.1" id="sm-opas" oninput="renderSim()"></div>
-      </div>
+  <div id="sim-sticky" class="simst"></div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="cct"><svg class="i"><use href="#i-calc"/></svg> Actuel et offre côte à côte</div>
+    <div class="smt">
+      <div class="smh"></div><div class="smh">Actuel <span>(12 derniers mois)</span></div><div class="smh">Offre</div>
+      <div class="sml">Brut annuel hors primes (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-ab" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-ob" placeholder="ex. 45000" oninput="renderSim()"></div>
+      <div class="sml">Nombre de mois de salaire</div><div class="smc smn"></div><div class="smc" data-c="Offre"><select id="sm-om" onchange="renderSim()"><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
+      <div class="sml">Primes annuelles brutes (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-ap" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-op" value="0" oninput="renderSim()"></div>
+      <div class="sml">Avantages nets / mois (€) — télétravail, transport…</div><div class="smc" data-c="Actuel"><input type="number" id="sm-aa" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-oa" value="0" oninput="renderSim()"></div>
+      <div class="sml">Taux de cotisations salariales (%)</div><div class="smc" data-c="Actuel"><input type="number" step="0.1" id="sm-ac" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" step="0.1" id="sm-oc" oninput="renderSim()"></div>
+      <div class="sml">Participation / intéressement annuel brut (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-apa" value="0" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-opa" value="0" oninput="renderSim()"></div>
+      <div class="sml">Autres revenus nets annuels (€) — marge sur frais, indemnités</div><div class="smc" data-c="Actuel"><input type="number" id="sm-axt" value="0" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-oxt" value="0" oninput="renderSim()"></div>
+      <div class="sml">Taux PAS (%)</div><div class="smc" data-c="Actuel"><input type="number" step="0.1" id="sm-pas" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" step="0.1" id="sm-opas" oninput="renderSim()"></div>
     </div>
   </div>
   <div class="card">
@@ -911,13 +922,15 @@ function renderSim(){
   const om=parseInt(document.getElementById('sm-om').value);
   const ob=g('sm-ob');
   const out=document.getElementById('sim-out');
-  if(!ob){document.getElementById('sim-h').innerHTML='';out.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-calc"/></svg></div><p>Saisis le brut annuel de l\'offre pour lancer la comparaison</p></div>';return;}
+  if(!ob){document.getElementById('sim-h').innerHTML='';document.getElementById('sim-sticky').style.display='none';out.innerHTML='<div class="empty"><div class="emoji"><svg class="i" style="width:34px;height:34px"><use href="#i-calc"/></svg></div><p>Saisis le brut annuel de l\'offre pour lancer la comparaison</p></div>';return;}
   const O=net(ob,g('sm-op'),g('sm-oa'),g('sm-oc'),g('sm-opas'),g('sm-opa'),g('sm-oxt'));
   const diff=O.tot-A.tot,pc=A.tot?diff/A.tot*100:0,ok=diff>=0;
   // brut annuel nécessaire pour égaler l'actuel
   const k=(1-g('sm-oc')/100)*(1-g('sm-opas')/100);
   const need=k?(A.tot-g('sm-oa')*12-O.ext)/k-g('sm-op'):0;
   const mensBrut=ob/om;
+  const st=document.getElementById('sim-sticky');st.style.display='block';st.style.top=(document.querySelector('header').getBoundingClientRect().height+6)+'px';st.style.borderLeftColor=ok?'var(--green)':'var(--red)';
+  st.innerHTML=`<b style="color:${ok?'var(--green)':'var(--red)'}">${ok?'Offre avantageuse':'Offre moins avantageuse'}</b> · ${ok?'+':''}${E(diff)} / an (${ok?'+':''}${pc.toFixed(1)} %)<br><span style="color:var(--muted)">Net/mois : ${E(O.m)} contre ${E(A.m)} actuellement</span>`;
   out.innerHTML=`
   <div class="kgrid">
     <div class="kpi" style="--kc:${ok?'var(--green)':'var(--red)'}"><div class="kl">Verdict</div><div class="kv">${ok?'Avantageuse':'Moins avantageuse'}</div><div class="ks">${ok?'+':''}${E(diff)} / an · ${ok?'+':''}${pc.toFixed(1)}%</div></div>
