@@ -288,7 +288,14 @@ tr:hover td{background:var(--row-hover);}
     <div style="font-size:12px;color:var(--muted);margin:-4px 0 12px">Les filtres du haut (année, mois, employeur) s’appliquent aussi à ce graphique.</div><div id="bar-legend" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"></div><div class="cht"><canvas id="c-bar"></canvas></div></div>
   <div class="g2">
     <div class="cc"><div class="cct"><svg class="i"><use href="#i-layers"/></svg> Net vs Brut — 12 mois</div><div class="ch"><canvas id="c-nb"></canvas></div></div>
-    <div class="cc"><div class="cct"><svg class="i"><use href="#i-receipt"/></svg> PAS mensuel</div><div class="ch"><canvas id="c-pas"></canvas></div></div>
+    <div class="cc"><div class="cct"><svg class="i"><use href="#i-receipt"/></svg> <span id="cp-title">PAS mensuel</span></div>
+      <div class="cbctl" style="grid-template-columns:1fr 1fr">
+        <select id="cp-metric" onchange="renderPas()"><option value="eur">PAS en €</option><option value="taux">Taux de PAS en %</option></select>
+        <select id="cp-gran" onchange="renderPas()"><option value="mois">Par mois</option><option value="trim">Par trimestre</option><option value="annee">Par année</option></select>
+        <select id="cp-range" onchange="renderPas()"><option value="all">Toute la période</option><option value="6">6 derniers mois</option><option value="12">12 derniers mois</option><option value="24">24 derniers mois</option></select>
+        <select id="cp-zero" onchange="renderPas()"><option value="1">Masquer les mois sans PAS</option><option value="0">Afficher tous les mois</option></select>
+      </div>
+      <div class="ch"><canvas id="c-pas"></canvas></div></div>
   </div>
 </div>
 
@@ -672,6 +679,21 @@ function renderBar(){
   if(trendOn&&w>0&&vals.length>2)ds.push({type:'line',label:'Tendance',data:trend,borderColor:dark()?'#ffffffcc':'#444444cc',backgroundColor:'transparent',borderWidth:3,pointRadius:0,tension:.45,order:1});
   mk('c-bar',{type:'bar',data:{labels,datasets:ds},options:{...bo,plugins:{...bo.plugins,legend:{display:ds.length>1,labels:{color:dark()?'#7b8198':'#9499b3',font:{family:'DM Sans',size:12},filter:i=>i.datasetIndex===1,boxWidth:20}},tooltip:{callbacks:{label:c=>{if(c.datasetIndex===0){const gr=groups[c.dataIndex],em=[...new Set(gr.l.map(x=>x.employeur))].join(', ');return[`${ML} : ${E(c.raw)}`,`Employeur : ${em}`].concat(gr.l.length>1?[`${gr.l.length} bulletins`]:[]);}return`Tendance : ${E(Math.round(c.raw))}`;}}}}}});
 }
+let PASD=null;
+function renderPas(){
+  if(!PASD)return;
+  const g=id=>document.getElementById(id).value,metric=g('cp-metric'),gran=g('cp-gran'),range=g('cp-range'),hide=g('cp-zero')==='1';
+  let d=PASD.data;if(hide)d=d.filter(x=>(x.pas||0)>0);if(range!=='all')d=d.slice(-parseInt(range));
+  const keyOf=x=>gran==='mois'?x.mois:gran==='annee'?x.mois.slice(0,4):x.mois.slice(0,4)+'-T'+Math.ceil(+x.mois.slice(5,7)/3);
+  const groups=[],idx={};d.forEach(x=>{const k=keyOf(x);if(!(k in idx)){idx[k]=groups.length;groups.push({k,l:[]});}groups[idx[k]].l.push(x);});
+  const labelOf=k=>gran==='mois'?FM(k):gran==='annee'?k:'T'+k.slice(-1)+' '+k.slice(0,4);
+  const sm=(l,k)=>l.reduce((a,b)=>a+(b[k]||0),0);
+  const vals=groups.map(gr=>metric==='taux'?(sm(gr.l,'imposable')?sm(gr.l,'pas')/sm(gr.l,'imposable')*100:0):(gran==='mois'?sm(gr.l,'pas'):sm(gr.l,'pas')/gr.l.length));
+  const fmt=v=>metric==='taux'?v.toFixed(1)+' %':E(v);
+  document.getElementById('cp-title').textContent=(metric==='taux'?'Taux de PAS':'PAS')+' '+{mois:'mensuel',trim:'trimestriel',annee:'annuel'}[gran]+(metric==='eur'&&gran!=='mois'?' (moyenne par mois)':'');
+  const bo=bdef();
+  mk('c-pas',{type:'bar',data:{labels:groups.map(gr=>labelOf(gr.k)),datasets:[{label:metric==='taux'?'Taux de PAS':'PAS',data:vals,backgroundColor:'rgba(224,108,138,.7)',borderRadius:6}]},options:{...bo,scales:{...bo.scales,y:{...bo.scales.y,ticks:{...bo.scales.y.ticks,callback:v=>metric==='taux'?v+' %':E(v)}}},plugins:{...bo.plugins,legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}}}});
+}
 function popDB(){
   const ys=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort().reverse();
   const es=[...new Set(sal.map(s=>s.employeur).filter(Boolean))];
@@ -722,7 +744,7 @@ function renderDB(){
   const empColors=emps.map((e,i)=>CL[i%CL.length]);
   BARD={data,lbl};renderBar();
   mk('c-nb',{type:'bar',data:{labels:l12.map(s=>FM(s.mois)),datasets:[{label:'Brut',data:l12.map(s=>s.brut),backgroundColor:'rgba(200,169,110,.6)',borderRadius:4},{label:'Net',data:l12.map(s=>s.net),backgroundColor:'rgba(94,201,148,.7)',borderRadius:4}]},options:bo});
-  mk('c-pas',{type:'bar',data:{labels:al,datasets:[{label:'PAS',data:data.map(s=>s.pas||0),backgroundColor:'rgba(224,108,138,.7)',borderRadius:6}]},options:{...bo,plugins:{...bo.plugins,legend:{display:false}}}});
+  PASD={data};renderPas();
 }
 
 
