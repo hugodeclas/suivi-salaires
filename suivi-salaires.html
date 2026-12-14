@@ -183,6 +183,8 @@ tr:hover td{background:var(--row-hover);}
   .smc::before{content:attr(data-c);display:block;font-size:10px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
   .smh{display:none}
 }
+.mclose{margin-left:auto;flex-shrink:0;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.mclose .i{width:18px;height:18px}
 .bbar{display:none}
 .hc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .hc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -196,6 +198,11 @@ tr:hover td{background:var(--row-hover);}
 .hc-act .badge{flex-shrink:0}
 #hcards{display:none}
 @media(max-width:700px){
+  .mo{align-items:flex-end}
+  .md{width:100%;max-width:100%;border-radius:20px 20px 0 0;padding:18px 18px 0;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 20px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .md .mt{position:sticky;top:-18px;z-index:2;background:var(--card);margin:-18px -18px 14px;padding:18px 18px 12px}
+  .md .ma{position:sticky;bottom:0;z-index:2;background:var(--card);margin:16px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
+  .md .ma .btn{flex:1;min-height:46px;justify-content:center}
   nav{display:none}
   .bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:150;background:var(--surface);border-top:1px solid var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .bb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--muted);font-size:10.5px;font-family:'DM Sans',sans-serif;padding:7px 0;min-height:52px;cursor:pointer}
@@ -1625,6 +1632,11 @@ async function applyBatch(){
   if(cfg.apiKey&&cfg.baseId){let bad=0;for(const rec of recs){try{const r=await atAdd(rec);rec.airtableId=r.id;rec.syncStatus='synced';}catch(e){rec.syncStatus='error';bad++;}}sv();toast(bad?bad+' erreur(s) de synchronisation Airtable':'Synchronisé avec Airtable',bad?'err':'ok');}
   if(tab==='historique'){popF();renderH();}if(tab==='dashboard')renderDB();
 }
+
+// ══ MODALES : bouton fermer, tap sur le fond, Échap ══
+document.querySelectorAll('.mo .mt').forEach(t=>{const b=document.createElement('button');b.type='button';b.className='mclose';b.setAttribute('aria-label','Fermer');b.innerHTML=IC('x');b.onclick=closeMo;t.appendChild(b);});
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeMo();}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMo();});
 
 // ══ INIT ══
 function init(){
