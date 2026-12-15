@@ -452,11 +452,12 @@ tr:hover td{background:var(--row-hover);}
   <div id="sim-sticky" class="simst"></div>
   <div class="card" style="margin-bottom:20px">
     <div class="cct"><svg class="i"><use href="#i-calc"/></svg> Actuel et offre côte à côte</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><label style="margin:0;font-size:12px;color:var(--muted)">Base de la colonne Actuel</label><select id="sm-src" onchange="simBase()" style="max-width:240px"></select></div>
     <div class="smt">
       <div class="smh"></div><div class="smh">Actuel <span>(12 derniers mois)</span></div><div class="smh">Offre</div>
-      <div class="sml">Brut annuel hors primes (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-ab" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-ob" placeholder="ex. 45000" oninput="renderSim()"></div>
+      <div class="sml">Brut annuel hors primes (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-ab" oninput="document.getElementById('sm-src').value='man';renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-ob" placeholder="ex. 45000" oninput="renderSim()"></div>
       <div class="sml">Nombre de mois de salaire</div><div class="smc smn"></div><div class="smc" data-c="Offre"><select id="sm-om" onchange="renderSim()"><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
-      <div class="sml">Primes annuelles brutes (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-ap" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-op" value="0" oninput="renderSim()"></div>
+      <div class="sml">Primes annuelles brutes (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-ap" oninput="document.getElementById('sm-src').value='man';renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-op" value="0" oninput="renderSim()"></div>
       <div class="sml">Avantages nets / mois (€) — télétravail, transport…</div><div class="smc" data-c="Actuel"><input type="number" id="sm-aa" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-oa" value="0" oninput="renderSim()"></div>
       <div class="sml">Taux de cotisations salariales (%)</div><div class="smc" data-c="Actuel"><input type="number" step="0.1" id="sm-ac" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" step="0.1" id="sm-oc" oninput="renderSim()"></div>
       <div class="sml">Participation / intéressement annuel brut (€)</div><div class="smc" data-c="Actuel"><input type="number" id="sm-apa" value="0" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-opa" value="0" oninput="renderSim()"></div>
@@ -1035,7 +1036,23 @@ function renderPI(){
 
 // ══ SIMULATION ══
 let simInit=false;
+function simBase(){
+  const v=document.getElementById('sm-src').value;if(v==='man')return;
+  const all=srt(),l=v==='12'?all.slice(-12):all.filter(x=>x.mois.startsWith(v));if(!l.length)return;
+  const sum=k=>l.reduce((a,b)=>a+(b[k]||0),0),br=sum('brut'),ni=sum('imposable');
+  const f=(id,x)=>document.getElementById(id).value=Math.round(x*10)/10;
+  f('sm-ab',(br-sum('primes'))*12/l.length);f('sm-ap',sum('primes')*12/l.length);f('sm-aa',sum('avantages')/l.length);
+  f('sm-ac',br?sum('cotisations')/br*100:22.5);f('sm-pas',ni?sum('pas')/ni*100:0);
+  renderSim();
+}
+function simFillSrc(){
+  const sel=document.getElementById('sm-src'),cur=sel.value||'12';
+  const ys=[...new Set(srt().map(x=>x.mois.slice(0,4)))].sort().reverse();
+  sel.innerHTML='<option value="12">12 derniers bulletins</option>'+ys.map(y=>`<option value="${y}">Année ${y}</option>`).join('')+'<option value="man">Saisie manuelle</option>';
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'12';
+}
 function initSim(){
+  simFillSrc();
   if(!simInit){
     const l=srt().slice(-12);
     if(l.length){
