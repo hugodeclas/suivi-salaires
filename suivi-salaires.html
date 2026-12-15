@@ -1747,6 +1747,13 @@ function scSave(){
   scPut(l.filter(x=>x.name!==n).concat([{name:n,v}]));
   document.getElementById('sm-name').value='';renderSim();toast('Scénario enregistré','ok');
 }
+function scRen(i){
+  const l=scLoad(),x=l[i];if(!x)return;
+  const n=(prompt('Nouveau nom du scénario',x.name)||'').trim();
+  if(!n||n===x.name)return;
+  if(l.some((y,k)=>k!==i&&y.name===n)&&!confirm('Un scénario « '+n+' » existe déjà. Le remplacer ?'))return;
+  x.name=n;scPut(l.filter((y,k)=>k===i||y.name!==n));renderSim();toast('Scénario renommé','ok');
+}
 function scDel(i){const l=scLoad();l.splice(i,1);scPut(l);renderSim();}
 function scUse(i){const x=scLoad()[i];if(!x)return;SC_IDS.forEach(id=>document.getElementById(id).value=x.v[id]??'');renderSim();window.scrollTo({top:0,behavior:'smooth'});}
 function renderSc(A,net){
@@ -1756,7 +1763,7 @@ function renderSc(A,net){
   const f=x=>parseFloat(x)||0;
   el.innerHTML='<div class="tw"><table><thead><tr><th>Scénario</th><th>Brut</th><th>Mois</th><th>Net annuel</th><th>Net / mois</th><th>Écart vs actuel</th><th></th></tr></thead><tbody>'+l.map((x,i)=>{
     const v=x.v,O=net(f(v['sm-ob']),f(v['sm-op']),f(v['sm-oa']),f(v['sm-oc']),f(v['sm-opas']),f(v['sm-opa']),f(v['sm-oxt'])),d=O.tot-A.tot;
-    return `<tr><td>${esc(x.name)}</td><td>${E(f(v['sm-ob']))}</td><td>${esc(v['sm-om'])}</td><td>${E(O.tot)}</td><td>${E(O.m)}</td><td style="color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':''}${E(d)}</td><td style="white-space:nowrap"><button class="btn bg" style="padding:6px 10px" onclick="scUse(${i})">Charger</button> <button class="btn bd" style="padding:6px 10px" onclick="scDel(${i})">Supprimer</button></td></tr>`;
+    return `<tr><td>${esc(x.name)}</td><td>${E(f(v['sm-ob']))}</td><td>${esc(v['sm-om'])}</td><td>${E(O.tot)}</td><td>${E(O.m)}</td><td style="color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':''}${E(d)}</td><td style="white-space:nowrap"><button class="btn bg" style="padding:6px 10px" onclick="scUse(${i})">Charger</button> <button class="btn bg" style="padding:6px 10px" onclick="scRen(${i})">Renommer</button> <button class="btn bd" style="padding:6px 10px" onclick="scDel(${i})">Supprimer</button></td></tr>`;
   }).join('')+'</tbody></table></div>';
 }
 
