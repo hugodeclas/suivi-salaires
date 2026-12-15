@@ -403,6 +403,10 @@ tr:hover td{background:var(--row-hover);}
   </div>
   <div id="an-kpi" class="kgrid"></div>
   <div id="an-fc"></div>
+  <details class="card sec" open>
+    <summary class="cct"><svg class="i"><use href="#i-layers"/></svg> Participation et intéressement</summary>
+    <div id="an-pi"></div>
+  </details>
   <details class="card sec">
     <summary class="cct">Vérification de la déclaration de revenus</summary>
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
@@ -451,6 +455,7 @@ tr:hover td{background:var(--row-hover);}
       <div class="sml">Autres revenus nets annuels (€) — marge sur frais, indemnités</div><div class="smc" data-c="Actuel"><input type="number" id="sm-axt" value="0" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" id="sm-oxt" value="0" oninput="renderSim()"></div>
       <div class="sml">Taux PAS (%)</div><div class="smc" data-c="Actuel"><input type="number" step="0.1" id="sm-pas" oninput="renderSim()"></div><div class="smc" data-c="Offre"><input type="number" step="0.1" id="sm-opas" oninput="renderSim()"></div>
     </div>
+    <div id="sim-pi-hint" style="font-size:12px;color:var(--muted);margin-top:12px"></div>
   </div>
   <div class="card">
     <div class="cct"><svg class="i"><use href="#i-trend"/></svg> Projection sur plusieurs années</div>
@@ -574,6 +579,21 @@ tr:hover td{background:var(--row-hover);}
     </div>
   </div>
 </div>
+
+<div class="mo" id="mpi"><div class="md">
+  <div class="mt"><svg class="i"><use href="#i-layers"/></svg> <span id="pi-t">Participation / intéressement</span></div>
+  <input type="hidden" id="pi-id">
+  <div class="g2 fg">
+    <div><label>Année de versement</label><input type="number" id="pi-annee" placeholder="2026"></div>
+    <div><label>Type</label><select id="pi-type"><option>Participation</option><option>Intéressement</option></select></div>
+  </div>
+  <div class="g2 fg">
+    <div><label>Montant brut (€)</label><input type="number" step="0.01" id="pi-brut" placeholder="0.00"></div>
+    <div><label>Montant net perçu (€)</label><input type="number" step="0.01" id="pi-net" placeholder="0.00"></div>
+  </div>
+  <div class="fg"><label>Note (optionnel)</label><input type="text" id="pi-notes" placeholder="Ex : placé sur le PEE, versé en juin"></div>
+  <div class="ma"><button class="btn bg" type="button" onclick="closeMo()">Annuler</button><button class="btn bp" type="button" onclick="piSave()">Enregistrer</button></div>
+</div></div>
 
 <div id="toast"></div>
 
@@ -903,6 +923,79 @@ function renderDB(){
 }
 
 
+// ══ PARTICIPATION / INTÉRESSEMENT ══
+let pis=[];try{pis=JSON.parse(localStorage.getItem('sal_pi')||'[]');}catch(e){}
+function svPI(){localStorage.setItem('sal_pi',JSON.stringify(pis));}
+function piUrl(x=''){return `https://api.airtable.com/v0/${cfg.baseId}/Participation${x}`;}
+const piF=r=>({Libelle:`${r.type} ${r.annee}`,Annee:r.annee,Type:r.type,Brut:r.brut||0,Net:r.net||0,Notes:r.notes||''});
+const piR=x=>({id:x.id,airtableId:x.id,annee:x.fields.Annee,type:(x.fields.Type&&x.fields.Type.name)||x.fields.Type||'Participation',brut:x.fields.Brut||0,net:x.fields.Net||0,notes:x.fields.Notes||'',syncStatus:'synced'});
+function piVis(){return pis.filter(x=>!x.deleted).sort((a,b)=>b.annee-a.annee||a.type.localeCompare(b.type));}
+async function piSync(){
+  if(!cfg.apiKey||!cfg.baseId)return;
+  try{
+    let all=[],o='';
+    do{const r=await fetch(piUrl(`?pageSize=100${o?'&offset='+o:''}`),{headers:atH()});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();all=all.concat(j.records);o=j.offset||'';}while(o);
+    const dels=pis.filter(x=>x.deleted&&x.airtableId),delIds=new Set();
+    for(const d of dels){try{const r=await fetch(piUrl('/'+d.airtableId),{method:'DELETE',headers:atH()});if(r.ok)delIds.add(d.airtableId);}catch(e){}}
+    const lp=pis.filter(x=>!x.deleted&&x.syncStatus!=='synced'),lpIds=new Set(lp.filter(x=>x.airtableId).map(x=>x.airtableId));
+    const keepDel=dels.filter(d=>!delIds.has(d.airtableId));
+    const remote=all.map(piR).filter(x=>x.annee&&!delIds.has(x.airtableId)&&!lpIds.has(x.airtableId)&&!keepDel.some(d=>d.airtableId===x.airtableId));
+    for(const x of lp){
+      try{
+        const r=await fetch(piUrl(x.airtableId?'/'+x.airtableId:''),{method:x.airtableId?'PATCH':'POST',headers:atH(),body:JSON.stringify({fields:piF(x)})});
+        if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();x.airtableId=j.id;x.id=j.id;x.syncStatus='synced';
+      }catch(e){x.syncStatus='error';}
+    }
+    pis=[...lp,...remote,...keepDel];svPI();
+  }catch(e){}
+  if(tab==='annuel')renderPI();
+}
+function openPI(id){
+  const r=id?pis.find(x=>x.id===id):null;
+  document.getElementById('pi-t').textContent=r?'Modifier le versement':'Nouveau versement';
+  document.getElementById('pi-id').value=r?r.id:'';
+  document.getElementById('pi-annee').value=r?r.annee:new Date().getFullYear();
+  document.getElementById('pi-type').value=r?r.type:'Participation';
+  document.getElementById('pi-brut').value=r?r.brut:'';
+  document.getElementById('pi-net').value=r?r.net:'';
+  document.getElementById('pi-notes').value=r?r.notes:'';
+  document.getElementById('mpi').classList.add('open');
+}
+function piSave(){
+  const g=id=>document.getElementById(id).value,annee=parseInt(g('pi-annee')),brut=parseFloat(g('pi-brut'))||0,net=parseFloat(g('pi-net'))||0;
+  if(!annee||annee<1990||annee>2100){toast('Année invalide','err');return;}
+  if(!brut&&!net){toast('Saisis au moins un montant','err');return;}
+  const id=g('pi-id'),f={annee,type:g('pi-type'),brut,net,notes:g('pi-notes').trim()};
+  if(id){const r=pis.find(x=>x.id===id);if(r){Object.assign(r,f);r.syncStatus='local';}}
+  else pis.push({id:'l'+Date.now(),...f,syncStatus:'local'});
+  svPI();closeMo();renderPI();toast('Versement enregistré','ok');piSync();
+}
+function piDel(id){
+  const r=pis.find(x=>x.id===id);if(!r||!confirm(`Supprimer ${r.type} ${r.annee} ?`))return;
+  if(r.airtableId)r.deleted=true;else pis=pis.filter(x=>x.id!==id);
+  svPI();renderPI();piSync();
+}
+function piAvg(n=2){
+  const l=piVis(),ys=[...new Set(l.map(x=>x.annee))].sort((a,b)=>b-a).slice(0,n);
+  if(!ys.length)return null;
+  const sel=l.filter(x=>ys.includes(x.annee));
+  return{ys,brut:sel.reduce((a,b)=>a+(b.brut||0),0)/ys.length,net:sel.reduce((a,b)=>a+(b.net||0),0)/ys.length};
+}
+function renderPI(){
+  const el=document.getElementById('an-pi');if(!el)return;
+  const l=piVis(),ys=[...new Set(l.map(x=>x.annee))].sort((a,b)=>b-a),sg=cfg.apiKey&&cfg.baseId;
+  const av=piAvg(2);
+  const tile=(x)=>{
+    const bd=x.syncStatus==='synced'?'<span class="badge bok">✓ Sync</span>':x.syncStatus==='error'?'<span class="badge berr">Erreur</span>':'<span class="badge bloc">'+(sg?'⏳ À envoyer':'Local')+'</span>';
+    return `<div class="hc"><div class="hc-top"><div><div class="hc-m">${x.annee} · ${esc(x.type)}</div></div><div class="hc-net">${E(x.net)}<small>net perçu</small></div></div>
+      <div class="hc-sub"><span>Brut ${E(x.brut)}</span>${x.brut&&x.net?`<span>Prélèvements ${((1-x.net/x.brut)*100).toFixed(1).replace('.',',')} %</span>`:''}</div>
+      ${x.notes?`<div class="hc-note">${esc(x.notes)}</div>`:''}
+      <div class="hc-act">${bd}<button class="btn bg" onclick="openPI('${x.id}')"><svg class="i"><use href="#i-edit"/></svg> Modifier</button><button class="btn bd" onclick="piDel('${x.id}')"><svg class="i"><use href="#i-trash"/></svg> Supprimer</button></div></div>`;};
+  el.innerHTML=`<div style="font-size:13px;color:var(--muted);margin-bottom:12px">${av?`Moyenne des ${av.ys.length} dernière${av.ys.length>1?'s':''} année${av.ys.length>1?'s':''} (${av.ys.slice().reverse().join(', ')}) : <b style="color:var(--text)">${E(av.brut)}</b> brut · <b style="color:var(--green)">${E(av.net)}</b> net par an. Cette moyenne sert à pré-remplir la Simulation.`:'Aucun versement enregistré. Ajoute ceux que tu as déjà reçus pour mieux comparer une offre.'}</div>
+    <button class="btn bp" type="button" style="width:100%;min-height:46px;justify-content:center;margin-bottom:14px" onclick="openPI()">+ Ajouter un versement</button>
+    ${ys.map(y=>{const t=l.filter(x=>x.annee===y);return `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:14px 2px 8px"><b style="color:var(--text)">${y}</b><span>Total : ${E(t.reduce((a,b)=>a+(b.brut||0),0))} brut · ${E(t.reduce((a,b)=>a+(b.net||0),0))} net</span></div>${t.map(tile).join('')}`;}).join('')}`;
+}
+
 // ══ SIMULATION ══
 let simInit=false;
 function initSim(){
@@ -919,6 +1012,9 @@ function initSim(){
     }
     simInit=true;
   }
+  const av=piAvg(2),pa=document.getElementById('sm-apa');
+  if(av&&(!parseFloat(pa.value)||pa.dataset.auto==='1')){pa.value=Math.round(av.brut);pa.dataset.auto='1';}
+  pa.oninput=()=>{pa.dataset.auto='0';renderSim();};
   renderSim();
 }
 function renderSim(){
@@ -926,6 +1022,8 @@ function renderSim(){
   const net=(b,p,a,c,pt,pa,ex)=>{const nb=(b+p)*(1-c/100);const na=nb*(1-pt/100);const ext=(pa||0)*0.903+(ex||0);const t=na+a*12+ext;return{nb,na,ext,tot:t,m:t/12};};
   const A=net(g('sm-ab'),g('sm-ap'),g('sm-aa'),g('sm-ac'),g('sm-pas'),g('sm-apa'),g('sm-axt'));
   renderSc(A,net);
+  {const av=piAvg(2),h=document.getElementById('sim-pi-hint'),d=g('sm-opa')-g('sm-apa');
+   h.innerHTML=(av?`Participation actuelle pré-remplie avec ta moyenne des ${av.ys.length} dernière${av.ys.length>1?'s':''} année${av.ys.length>1?'s':''} (${E(av.brut)} brut), modifiable. `:'Enregistre tes versements dans Annuel pour pré-remplir la participation actuelle. ')+(g('sm-opa')?`Côté offre : ${d>=0?'+':''}${E(d)} brut par an par rapport à ta participation actuelle.`:'');}
   const om=parseInt(document.getElementById('sm-om').value);
   const ob=g('sm-ob');
   const out=document.getElementById('sim-out');
@@ -1244,6 +1342,7 @@ async function syncAT(){
     toast(`${remote.length} fiches récupérées${pushed?`, ${pushed} envoyées`:''}`, 'ok');
     if(tab==='historique'){popF();renderH();}
     if(tab==='dashboard')renderDB();
+    piSync();
   }catch(e){setDot('error','Erreur connexion');showBanner('err',`Airtable : ${e.message}`);}
 }
 
@@ -1345,8 +1444,9 @@ function renderAnnuel(){
     kc('an-cot','#b07cc6','Cotisations',E(sum('cotisations')),'','Cotisations '+y,'Somme des cotisations salariales retenues sur chaque bulletin.'+lst(d,'cotisations'))+
     kc('an-pri','#f0a04b','Primes',E(sum('primes')),'','Primes '+y,'Somme des primes et bonus indiqués sur les bulletins.'+lst(d.filter(s=>s.primes),'primes'))+
     (sum('tickets')?kc('an-tkt','#5aa9e6','Tickets resto (employeur)',E(sum('tickets')),'','Tickets resto '+y,'Somme de la part employeur des titres-restaurant.'+lst(d.filter(s=>s.tickets),'tickets')):'')+
+    (()=>{const t=piVis().filter(x=>String(x.annee)===y);if(!t.length)return'';const pn=t.reduce((a,b)=>a+(b.net||0),0),pb=t.reduce((a,b)=>a+(b.brut||0),0);return kc('an-pi-k','#4fc3b0','Participation / intéress.',E(pn),'Brut '+E(pb),'Participation et intéressement '+y,'Versements enregistrés pour '+y+' :'+t.map(x=>`<div style="display:flex;justify-content:space-between;margin-top:6px"><span>${esc(x.type)}</span><span style="color:var(--text)">${E(x.net)} net · ${E(x.brut)} brut</span></div>`).join(''))+kc('an-tot-k','var(--green)','Net total avec participation',E(sum('net')+pn),'','Net total '+y,'Net après PAS des bulletins : <b>'+E(sum('net'))+'</b><br>+ participation / intéressement net : <b>'+E(pn)+'</b><br><br>Total perçu en '+y+' = <b>'+E(sum('net')+pn)+'</b>');})()+
     realKpi(y);
-  renderForecast(y);renderIR();renderInfl();
+  renderForecast(y);renderIR();renderInfl();renderPI();
   document.getElementById('an-decl').value=localStorage.getItem('sal_decl_'+y)||'';declRes();
   document.getElementById('an-tb').innerHTML=d.map(s=>`<tr><td>${FM(s.mois)}</td><td>${esc(s.employeur)}</td><td>${E(s.brut)}</td><td>${E(s.cotisations)}</td><td>${E(s.imposable)}</td><td>${E(s.pas)}</td><td>${E(s.net)}</td></tr>`).join('')+`<tr style="font-weight:600"><td colspan="2">Total ${y}</td><td>${E(sum('brut'))}</td><td>${E(sum('cotisations'))}</td><td>${E(imp)}</td><td>${E(pas)}</td><td>${E(sum('net'))}</td></tr>`;
   const ys=[...years].reverse();
