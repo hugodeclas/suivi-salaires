@@ -248,6 +248,7 @@ tr:hover td{background:var(--row-hover);}
 .al.ok{border-color:rgba(94,201,148,.4);background:rgba(94,201,148,.07);color:var(--green)}
 .al.info{color:var(--muted)}
 .al button{padding:6px 12px;font-size:12px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;-webkit-overflow-scrolling:touch}.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--border);background:var(--card,transparent);color:var(--muted);font:inherit;font-size:13px;cursor:pointer}.chips button.on{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.12)}#an-kpi[data-show="E"] .kpi:not([data-g="E"]),#an-kpi[data-show="I"] .kpi:not([data-g="I"]),#an-kpi[data-show="P"] .kpi:not([data-g="P"]){display:none}
 .pd-row{display:flex;gap:8px;margin-bottom:8px}.pd-row .pd-t{flex:1;min-width:0}.pd-row .pd-m{width:90px}.pd-row .btn{min-width:44px;padding:0}
 </style>
 </head>
@@ -409,6 +410,7 @@ tr:hover td{background:var(--row-hover);}
     <div style="flex:1;min-width:120px"><label>Année</label><select id="an-year" onchange="renderAnnuel()"></select></div>
     <button class="btn bg" type="button" id="an-pdf" onclick="exportPDF()"><svg class="i"><use href="#i-list"/></svg> Exporter en PDF</button>
   </div>
+  <div class="chips" id="an-kg" role="tablist"></div>
   <div id="an-kpi" class="kgrid"></div>
   <div id="an-fc"></div>
   <details class="card sec" open>
@@ -1483,6 +1485,10 @@ function declRes(){
   const diff=v-imp;
   el.innerHTML=`Bulletins : <strong>${E(imp)}</strong> · Déclaration : <strong>${E(v)}</strong><br><span style="color:${Math.abs(diff)<50?'var(--green)':'var(--accent)'}">Écart : ${diff>=0?'+':''}${E(diff)}${Math.abs(diff)<50?' — cohérent':' — à vérifier (autres revenus, bulletin manquant, frais déduits ?)'}</span>`;
 }
+function anKG(g){if(g)try{localStorage.setItem('sal_ankg',g)}catch(e){}
+  let c='E';try{c=localStorage.getItem('sal_ankg')||'E'}catch(e){}
+  document.getElementById('an-kpi').dataset.show=c;
+  document.getElementById('an-kg').innerHTML=[['E','Essentiel'],['I','Impôt et charges'],['P','Primes et avantages'],['A','Tout']].map(x=>`<button type="button" class="${x[0]===c?'on':''}" onclick="anKG('${x[0]}')">${x[1]}</button>`).join('');}
 function renderAnnuel(){
   const years=[...new Set(sal.map(s=>s.mois?.slice(0,4)).filter(Boolean))].sort().reverse();
   const sel=document.getElementById('an-year'),cv=sel.value;
@@ -1493,6 +1499,7 @@ function renderAnnuel(){
   const d=srt().filter(s=>s.mois?.startsWith(y)),sum=k=>d.reduce((a,b)=>a+(b[k]||0),0);
   const imp=sum('imposable'),pas=sum('pas');
   const rate=imp?(pas/imp*100).toFixed(1):'0.0',n=d.length;
+  anKG();
   document.getElementById('an-kpi').innerHTML=
     kc('an-brut','var(--accent)','Brut annuel',E(sum('brut')),n+' bulletin(s)','Brut annuel '+y,'Somme du salaire brut des '+n+' bulletins de '+y+'.'+lst(d,'brut'))+
     kc('an-imp','var(--accent2)','Net imposable',E(imp),'','Net imposable '+y,'Somme du net imposable de chaque bulletin : c\u2019est la base de calcul de l\u2019impôt sur le revenu.'+lst(d,'imposable'))+
@@ -1517,7 +1524,8 @@ function renderAnnuel(){
 // ══ EXPLICATIONS (clic sur une carte) ══
 let XP={};
 function xp(k){const x=XP[k];if(!x)return;document.getElementById('xp-t').textContent=x.t;document.getElementById('xp-b').innerHTML=x.h;document.getElementById('xp').style.display='flex';}
-function kc(k,col,label,val,sub,t,h){XP[k]={t,h};return`<div class="kpi" style="--kc:${col};cursor:pointer" onclick="xp('${k}')"><div class="kl">${label} <span style="opacity:.5">ⓘ</span></div><div class="kv">${val}</div>${sub?`<div class="ks">${sub}</div>`:''}</div>`;}
+const KG={'an-brut':'E','an-net':'E','an-tot-k':'E','an-imp':'I','an-pas':'I','an-cot':'I','an-pri':'P','an-pri-t':'P','an-tkt':'P','an-pi-k':'P'};
+function kc(k,col,label,val,sub,t,h){XP[k]={t,h};const g=KG[k]||(k.startsWith('real')?'E':'');return`<div class="kpi"${g?` data-g="${g}"`:''} style="--kc:${col};cursor:pointer" onclick="xp('${k}')"><div class="kl">${label} <span style="opacity:.5">ⓘ</span></div><div class="kv">${val}</div>${sub?`<div class="ks">${sub}</div>`:''}</div>`;}
 function lst(d,k){return'<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">'+d.map(s=>`<div style="display:flex;justify-content:space-between"><span>${FM(s.mois)}</span><span style="color:var(--text)">${E(s[k]||0)}</span></div>`).join('')+'</div>';}
 function realChg(y){
   const ys=sal.filter(s=>s.mois.startsWith(y)),ps=sal.filter(s=>s.mois.startsWith(String(+y-1)));
