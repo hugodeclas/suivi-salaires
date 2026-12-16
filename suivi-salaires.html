@@ -812,6 +812,7 @@ function brutOut(){
     <div style="font-size:14px;color:var(--muted)">Sur <b style="color:var(--text)">${E(brut)}</b> de brut, <b style="color:#5ec994">${pc(net)}</b> arrivent sur ton compte.</div>
     <div class="brseg">${seg.map(x=>`<div title="${x[0]}" style="width:${Math.max(0,x[1])/tot*100}%;background:${x[2]}"></div>`).join('')}</div>
     ${seg.map(x=>`<div class="brrow"><span style="width:10px;height:10px;border-radius:50%;background:${x[2]};flex-shrink:0"></span><span style="flex:1">${x[0]}</span><span style="color:var(--text);font-weight:600">${E(x[1])}</span><span style="width:64px;text-align:right;color:var(--muted)">${pc(x[1])}</span></div>`).join('')}
+    <div style="font-size:12px;color:var(--muted);margin-top:10px">Ces pourcentages sont calculés sur le <b>brut</b>.${(()=>{const ni=sm('imposable');return pas&&ni?` Ton <b>taux de PAS</b> (celui du graphique « Taux de PAS » et de ton bulletin) se calcule sur le <b>net imposable</b> : ${E(pas)} ÷ ${E(ni)} = <b style="color:var(--text)">${(pas/ni*100).toFixed(1).replace('.',',')} %</b>.`:'';})()}</div>
     ${rest<-0.5?`<div style="font-size:12px;color:var(--muted);margin-top:8px">Le net inclut ${E(-rest)} d’éléments hors brut (remboursements, avantages).</div>`:''}
     ${pri?`<div style="font-size:12px;color:var(--muted);margin-top:8px">Dont primes comprises dans le brut : ${E(pri)}.</div>`:''}`;
 }
